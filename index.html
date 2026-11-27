@@ -1,0 +1,4613 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMART MALL — سمارت مول</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Firebase Compat SDK for Realtime Database + Google Auth -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0B1020;
+      --midnight: #101A2C;
+      --card-dark: #172238;
+      --purple: #7047EB;
+      --cyan: #19C7D9;
+      --gold: #E6BD75;
+      --soft-white: #F7F8FC;
+      --text-dark: #F7F8FC;
+      --muted-dark: #9FB0CC;
+      --border-dark: rgba(25, 199, 217, 0.16);
+      --emerald: #10B981;
+      --emerald-bg: rgba(16, 185, 129, 0.15);
+      --danger: #EF4444;
+      --warn: #F59E0B;
+    }
+
+    body.light-theme {
+      --bg-dark: #F2F5FA;
+      --midnight: #FFFFFF;
+      --card-dark: #FFFFFF;
+      --text-dark: #101A2C;
+      --muted-dark: #52627E;
+      --border-dark: rgba(16, 26, 44, 0.12);
+    }
+
+    html.monochrome-mode {
+      filter: grayscale(100%) contrast(1.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-dark);
+      font-size: 13px;
+      min-height: 100vh;
+      padding-bottom: 58px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main.container {
+      flex: 1;
+      width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 10px;
+    }
+
+    /* Clean Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--midnight) 95%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-dark);
+      padding: 7px 0;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .brand-gold {
+      color: var(--gold);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 1;
+      max-width: 540px;
+    }
+
+    .cat-select {
+      background: var(--card-dark);
+      color: var(--text-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 8px;
+      padding: 5px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      outline: none;
+      max-width: 115px;
+      cursor: pointer;
+    }
+
+    .search-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--card-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 8px;
+      padding: 4px 8px;
+      gap: 5px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-dark);
+      font-size: 11px;
+      outline: none;
+    }
+
+    .icon-btn {
+      position: relative;
+      background: var(--card-dark);
+      color: var(--text-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--cyan);
+    }
+
+    .pill-count {
+      background: var(--cyan);
+      color: #08101E;
+      border-radius: 999px;
+      padding: 0 5px;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .chip {
+      background: var(--card-dark);
+      color: var(--muted-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, var(--purple), #5933CC);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Compact Product Grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .products-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .products-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+      }
+    }
+
+    .product-card {
+      background: var(--card-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 11px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyan);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .product-img-wrap {
+      position: relative;
+      height: 108px;
+      background: #0E1626;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      cursor: pointer;
+    }
+
+    body.light-theme .product-img-wrap {
+      background: #F6F8FC;
+    }
+
+    .product-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .card-fav-btn {
+      position: absolute;
+      top: 5px;
+      inset-inline-start: 5px;
+      background: rgba(11, 16, 32, 0.72);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      font-size: 10.5px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .card-fav-btn.active {
+      color: #FF4D6D;
+    }
+
+    .card-body {
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      cursor: pointer;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-sub {
+      font-size: 10px;
+      color: var(--muted-dark);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .card-price {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .masked-green-contact {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      background: var(--emerald-bg);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 7px;
+      padding: 3px 5px;
+    }
+
+    .masked-wa-link {
+      color: #34D399;
+      font-weight: 800;
+      font-size: 9.5px;
+      direction: ltr;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    body.light-theme .masked-wa-link {
+      color: #047857;
+    }
+
+    .masked-call-link {
+      background: var(--emerald);
+      color: #fff;
+      border-radius: 5px;
+      padding: 1.5px 5px;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: auto;
+    }
+
+    .btn-sm {
+      flex: 1;
+      border: none;
+      border-radius: 7px;
+      padding: 5px 5px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-add {
+      background: var(--purple);
+      color: #fff;
+    }
+
+    .btn-add:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-cmp {
+      background: transparent;
+      color: var(--cyan);
+      border: 1px solid var(--border-dark);
+      flex: 0 0 auto;
+      padding: 5px 6px;
+    }
+
+    /* Panels & Structured Cards */
+    .panel {
+      background: var(--card-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 13px;
+      padding: 12px;
+      margin: 10px 0;
+    }
+
+    .sub-card {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 11px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .sub-card-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .detail-grid {
+        grid-template-columns: 1fr 1.2fr;
+      }
+    }
+
+    .detail-main-img {
+      background: #0E1626;
+      border: 1px solid var(--border-dark);
+      border-radius: 11px;
+      height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    body.light-theme .detail-main-img {
+      background: #F6F8FC;
+    }
+
+    .detail-main-img img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .thumbs-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .thumb-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 7px;
+      border: 2px solid var(--border-dark);
+      background: #0E1626;
+      padding: 3px;
+      cursor: pointer;
+    }
+
+    .thumb-btn.active {
+      border-color: var(--cyan);
+    }
+
+    .thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 9px;
+      padding: 3px 6px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border-dark);
+      background: var(--card-dark);
+      color: var(--text-dark);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+    }
+
+    .qty-btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .qty-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .qty-val {
+      min-width: 24px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .input-field, .select-field, .textarea-field {
+      width: 100%;
+      background: var(--bg-dark);
+      color: var(--text-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      outline: none;
+    }
+
+    .sub-card .input-field, .sub-card .select-field {
+      background: var(--card-dark);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid.two {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), #5933CC);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-cyan {
+      background: var(--cyan);
+      color: #07101D;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #E6BD75, #C9963E);
+      color: #0B1020;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #F87171;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-avail-on {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34D399;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-avail-off {
+      background: rgba(239, 68, 68, 0.18);
+      color: #F87171;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 10px;
+      padding: 9px;
+    }
+
+    .stat-label {
+      font-size: 10.5px;
+      color: var(--muted-dark);
+    }
+
+    .stat-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-top: 2px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    th, td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border-dark);
+      text-align: start;
+      vertical-align: middle;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 700px) {
+      .compare-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .details-list-card {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 11px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: grid;
+      grid-template-columns: 86px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .coupon-ticket {
+      background: linear-gradient(135deg, rgba(112, 71, 235, 0.16), rgba(25, 199, 217, 0.12));
+      border: 1px dashed var(--gold);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .support-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .support-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .support-card {
+      background: var(--card-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(5, 9, 20, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .google-btn {
+      width: 100%;
+      background: #FFFFFF;
+      color: #101A2C;
+      border: 1px solid rgba(16, 26, 44, 0.16);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 62px;
+      inset-inline-start: 12px;
+      z-index: 95;
+      background: var(--midnight);
+      color: var(--text-dark);
+      border: 1px solid var(--cyan);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .floating-wa {
+      position: fixed;
+      bottom: 60px;
+      inset-inline-end: 12px;
+      z-index: 80;
+      background: var(--emerald);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 10.5px;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 90;
+      background: color-mix(in srgb, var(--midnight) 97%, transparent);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 6px 4px 8px;
+      overflow-x: auto;
+    }
+
+    .bottom-nav-item {
+      position: relative;
+      background: transparent;
+      border: none;
+      color: var(--muted-dark);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.15s ease;
+    }
+
+    .bottom-nav-item.active {
+      color: var(--text-dark);
+      font-weight: 800;
+    }
+
+    .bottom-nav-item.active::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 16%;
+      right: 16%;
+      height: 2.5px;
+      border-radius: 99px;
+      background: var(--cyan);
+    }
+
+    .nav-badge {
+      background: var(--purple);
+      color: #fff;
+      border-radius: 999px;
+      padding: 0 5px;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 12px 0;
+      border-top: 1px solid var(--border-dark);
+      background: var(--midnight);
+      font-size: 10.5px;
+      color: var(--muted-dark);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    const MALL_PHONE = "07729104436";
+    const MALL_WA = "9647729104436";
+    const MASKED_PHONE = "0772XXXXXXX";
+    const ADMIN_CODE = "2332";
+
+    const DISCORD_URL = "https://discord.gg/uHrp7VhM";
+    const INSTAGRAM_URL = "https://www.instagram.com/arkbot39?avpt=bTQycms5dDdlbDNh";
+    const SUPERKEY_CARD_NUMBER = "1434387666";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBFTFHaiQM9ML_nSQv5UspR4g3PDWGiXNo",
+      authDomain: "smart-mall-44358.firebaseapp.com",
+      databaseURL: "https://smart-mall-44358-default-rtdb.firebaseio.com",
+      projectId: "smart-mall-44358",
+      storageBucket: "smart-mall-44358.firebasestorage.app",
+      messagingSenderId: "460007593037",
+      appId: "1:460007593037:web:9705e8b678fe11fc35f804",
+      measurementId: "G-Z229T1LHK2"
+    };
+
+    let firebaseDb = null;
+    let firebaseAuth = null;
+    try {
+      if (window.firebase && FIREBASE_CONFIG.apiKey) {
+        const app = !firebase.apps.length
+          ? firebase.initializeApp(FIREBASE_CONFIG)
+          : firebase.app();
+        firebaseDb = app.database();
+        if (firebase.auth) {
+          firebaseAuth = app.auth();
+        }
+      }
+    } catch (err) {
+      console.warn("Firebase init warning:", err);
+    }
+
+    const STORAGE_KEYS = {
+      products: "smart_mall_products_v2",
+      categories: "smart_mall_categories_v2",
+      orders: "smart_mall_orders_v2",
+      coupons: "smart_mall_coupons_v1",
+      cart: "smart_mall_cart_v2",
+      favorites: "smart_mall_favorites_v2",
+      compare: "smart_mall_compare_v2",
+      recent: "smart_mall_recent_v2",
+      settings: "smart_mall_settings_v2",
+      govRates: "smart_mall_gov_rates_v2",
+      seededCategories: "smart_mall_seeded_categories_v2",
+      googleUser: "smart_mall_google_user_v1"
+    };
+
+    const INITIAL_GOV_RATES = [
+      { id: "baghdad", ar: "بغداد", en: "Baghdad", fee: 5000 },
+      { id: "basra", ar: "البصرة", en: "Basra", fee: 7000 },
+      { id: "ninawa", ar: "نينوى", en: "Nineveh", fee: 7000 },
+      { id: "erbil", ar: "أربيل", en: "Erbil", fee: 7000 },
+      { id: "sulaymaniyah", ar: "السليمانية", en: "Sulaymaniyah", fee: 8000 },
+      { id: "duhok", ar: "دهوك", en: "Duhok", fee: 8000 },
+      { id: "najaf", ar: "النجف", en: "Najaf", fee: 6000 },
+      { id: "karbala", ar: "كربلاء", en: "Karbala", fee: 6000 },
+      { id: "babylon", ar: "بابل", en: "Babylon", fee: 6000 },
+      { id: "anbar", ar: "الأنبار", en: "Anbar", fee: 7000 },
+      { id: "diyala", ar: "ديالى", en: "Diyala", fee: 6000 },
+      { id: "saladin", ar: "صلاح الدين", en: "Saladin", fee: 6000 },
+      { id: "wasit", ar: "واسط", en: "Wasit", fee: 6000 },
+      { id: "dhi_qar", ar: "ذي قار", en: "Dhi Qar", fee: 7000 },
+      { id: "maysan", ar: "ميسان", en: "Maysan", fee: 7000 },
+      { id: "qadisiyyah", ar: "القادسية", en: "Al-Qadisiyyah", fee: 6000 },
+      { id: "muthanna", ar: "المثنى", en: "Al-Muthanna", fee: 7000 },
+      { id: "kirkuk", ar: "كركوك", en: "Kirkuk", fee: 6000 }
+    ];
+
+    const INITIAL_CATEGORIES = [
+      { id: "electronics", ar: "الإلكترونيات", en: "Electronics" },
+      { id: "phones", ar: "الهواتف الذكية", en: "Mobile Phones" },
+      { id: "computers", ar: "الحاسبات والملحقات", en: "Computers & Accessories" },
+      { id: "clothing", ar: "الملابس والأزياء", en: "Clothing" },
+      { id: "shoes", ar: "الأحذية", en: "Shoes" },
+      { id: "watches", ar: "الساعات", en: "Watches" },
+      { id: "perfumes", ar: "العطور", en: "Perfumes" },
+      { id: "cosmetics", ar: "مستحضرات التجميل", en: "Cosmetics" },
+      { id: "appliances", ar: "الأجهزة المنزلية", en: "Home Appliances" },
+      { id: "furniture", ar: "الأثاث", en: "Furniture" },
+      { id: "toys", ar: "الألعاب", en: "Toys" },
+      { id: "groceries", ar: "المواد الغذائية", en: "Food & Groceries" },
+      { id: "other", ar: "منتجات أخرى", en: "Other Products" }
+    ];
+
+    function makeSvgDataUrl(label, bg1, bg2, accent) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg1}"/>
+            <stop offset="100%" stop-color="${bg2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="500" height="500" rx="36" fill="url(#g)"/>
+        <circle cx="250" cy="215" r="95" fill="${accent}" fill-opacity="0.16" stroke="${accent}" stroke-width="3"/>
+        <text x="250" y="228" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, Arial, sans-serif" font-size="30" font-weight="800">${label}</text>
+        <text x="250" y="365" text-anchor="middle" fill="#E6BD75" font-family="Cairo, Arial, sans-serif" font-size="22" font-weight="700">SMART MALL</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {}
+    }
+
+    function normalizeArraySnapshot(val, fallback = []) {
+      if (!val) return fallback;
+      if (Array.isArray(val)) return val.filter(Boolean);
+      if (typeof val === "object") return Object.values(val).filter(Boolean);
+      return fallback;
+    }
+
+    function formatIQD(amount, lang) {
+      const n = Number(amount || 0).toLocaleString("en-US");
+      return lang === "ar" ? `${n} د.ع` : `${n} IQD`;
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 650;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function MaskedProductContact({ product, lang }) {
+      const pName = lang === "ar" ? product.nameAr : (product.nameEn || product.nameAr);
+      const waText = encodeURIComponent(
+        lang === "ar"
+          ? `مرحباً سمارت مول، أستفسر عن المنتج: ${pName} (${formatIQD(product.price, "ar")})`
+          : `Hello Smart Mall, inquiring about: ${pName} (${formatIQD(product.price, "en")})`
+      );
+      return (
+        <div className="masked-green-contact" onClick={(e) => e.stopPropagation()}>
+          <a
+            href={`https://wa.me/${MALL_WA}?text=${waText}`}
+            target="_blank"
+            rel="noreferrer"
+            className="masked-wa-link"
+            title={lang === "ar" ? "مراسلة المول عبر واتساب" : "Message Mall on WhatsApp"}
+          >
+            <span>💬</span>
+            <span>{MASKED_PHONE}</span>
+          </a>
+          <a
+            href={`tel:${MALL_PHONE}`}
+            className="masked-call-link"
+            title={lang === "ar" ? "اتصال هاتفي بالمول" : "Call Mall"}
+          >
+            {lang === "ar" ? "اتصال" : "Call"}
+          </a>
+        </div>
+      );
+    }
+
+    function App() {
+      const [products, setProducts] = useState(() => loadJson(STORAGE_KEYS.products, []));
+
+      const [categories, setCategories] = useState(() => {
+        const seeded = localStorage.getItem(STORAGE_KEYS.seededCategories);
+        if (!seeded) {
+          localStorage.setItem(STORAGE_KEYS.seededCategories, "1");
+          saveJson(STORAGE_KEYS.categories, INITIAL_CATEGORIES);
+          return INITIAL_CATEGORIES;
+        }
+        return loadJson(STORAGE_KEYS.categories, INITIAL_CATEGORIES);
+      });
+
+      const [govRates, setGovRates] = useState(() =>
+        loadJson(STORAGE_KEYS.govRates, INITIAL_GOV_RATES)
+      );
+
+      const [orders, setOrders] = useState(() => loadJson(STORAGE_KEYS.orders, []));
+      const [coupons, setCoupons] = useState(() => loadJson(STORAGE_KEYS.coupons, []));
+      const [cart, setCart] = useState(() => loadJson(STORAGE_KEYS.cart, []));
+      const [favorites, setFavorites] = useState(() => loadJson(STORAGE_KEYS.favorites, []));
+      const [compareIds, setCompareIds] = useState(() => loadJson(STORAGE_KEYS.compare, []));
+      const [recentIds, setRecentIds] = useState(() => loadJson(STORAGE_KEYS.recent, []));
+      const [googleUser, setGoogleUser] = useState(() => loadJson(STORAGE_KEYS.googleUser, null));
+      const [profileNameInput, setProfileNameInput] = useState(() => loadJson(STORAGE_KEYS.googleUser, null)?.name || "");
+      const [pendingCartAction, setPendingCartAction] = useState(null);
+      const [showGoogleModal, setShowGoogleModal] = useState(false);
+      const [authBusy, setAuthBusy] = useState(false);
+      const [authErrorMsg, setAuthErrorMsg] = useState("");
+      const [manualGoogleName, setManualGoogleName] = useState("");
+      const [manualGoogleEmail, setManualGoogleEmail] = useState("");
+
+      const [settings, setSettings] = useState(() =>
+        loadJson(STORAGE_KEYS.settings, {
+          lang: "ar",
+          theme: "dark",
+          monochrome: false,
+          selectedGovId: "baghdad",
+          customGovInput: ""
+        })
+      );
+
+      const [isFullscreen, setIsFullscreen] = useState(() => Boolean(document.fullscreenElement));
+      const [selectedCategory, setSelectedCategory] = useState("all");
+      const [searchQuery, setSearchQuery] = useState("");
+      const [view, setView] = useState(() =>
+        window.location.hash === "#admin" ? "admin" : "home"
+      );
+      const [activeProductId, setActiveProductId] = useState(null);
+      const [selectedColor, setSelectedColor] = useState("");
+      const [selectedSize, setSelectedSize] = useState("");
+      const [activeImgIdx, setActiveImgIdx] = useState(0);
+      const [detailQty, setDetailQty] = useState(1);
+
+      const brandTapRef = useRef({ count: 0, timer: null });
+      const skipNextCloudSyncRef = useRef({
+        products: true,
+        categories: true,
+        orders: true,
+        govRates: true,
+        coupons: true
+      });
+
+      // Checkout & Coupon state
+      const [customerName, setCustomerName] = useState(() => loadJson(STORAGE_KEYS.googleUser, null)?.name || "");
+      const [customerPhone, setCustomerPhone] = useState("");
+      const [customerAddress, setCustomerAddress] = useState("");
+      const [orderNotes, setOrderNotes] = useState("");
+      const [lastOrderMsg, setLastOrderMsg] = useState("");
+      const [trackOrderCode, setTrackOrderCode] = useState("");
+      const [couponCodeInput, setCouponCodeInput] = useState("");
+      const [appliedCoupon, setAppliedCoupon] = useState(null);
+
+      // Admin auth & tabs
+      const [adminUnlocked, setAdminUnlocked] = useState(false);
+      const [adminPassInput, setAdminPassInput] = useState("");
+      const [adminTab, setAdminTab] = useState("products");
+      const [ordersSubTab, setOrdersSubTab] = useState("incoming"); // incoming | cancelled
+      const [editingProductId, setEditingProductId] = useState(null);
+
+      // Admin Coupons Form
+      const [couponForm, setCouponForm] = useState({
+        code: "",
+        titleAr: "",
+        titleEn: "",
+        discountType: "percent", // percent | fixed
+        discountValue: "",
+        minOrder: "0"
+      });
+
+      // New governorate form in admin
+      const [newGovAr, setNewGovAr] = useState("");
+      const [newGovEn, setNewGovEn] = useState("");
+      const [newGovFee, setNewGovFee] = useState("");
+
+      // Product form state (Specs removed, Description kept)
+      const [prodForm, setProdForm] = useState({
+        nameAr: "",
+        nameEn: "",
+        brand: "",
+        category: "other",
+        price: "",
+        stock: "10",
+        available: true,
+        minStock: "3",
+        featured: false,
+        descAr: "",
+        descEn: "",
+        colorsText: "",
+        sizesText: "",
+        images: [],
+        imgUrlInput: ""
+      });
+
+      // Category form state
+      const [newCatAr, setNewCatAr] = useState("");
+      const [newCatEn, setNewCatEn] = useState("");
+      const [editingCatId, setEditingCatId] = useState(null);
+      const [editCatAr, setEditCatAr] = useState("");
+      const [editCatEn, setEditCatEn] = useState("");
+
+      const [toast, setToast] = useState("");
+
+      const showToast = (msg) => {
+        setToast(msg);
+        setTimeout(() => {
+          setToast((prev) => (prev === msg ? "" : prev));
+        }, 2600);
+      };
+
+      const t = (arText, enText) => (settings.lang === "ar" ? arText : enText);
+
+      const copyTextToClipboard = (text, successMsg) => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {});
+        } else {
+          const el = document.createElement("textarea");
+          el.value = text;
+          document.body.appendChild(el);
+          el.select();
+          document.execCommand("copy");
+          document.body.removeChild(el);
+          showToast(successMsg);
+        }
+      };
+
+      const toggleFullScreen = async () => {
+        try {
+          if (!document.fullscreenElement) {
+            const docEl = document.documentElement;
+            if (docEl.requestFullscreen) {
+              await docEl.requestFullscreen();
+            } else if (docEl.webkitRequestFullscreen) {
+              await docEl.webkitRequestFullscreen();
+            }
+          } else {
+            if (document.exitFullscreen) {
+              await document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+              await document.webkitExitFullscreen();
+            }
+          }
+        } catch {
+          showToast(t("متصفح جهازك لا يدعم ملء الشاشة التلقائي", "Fullscreen not supported on this browser"));
+        }
+      };
+
+      useEffect(() => {
+        const onFsChange = () => {
+          setIsFullscreen(Boolean(document.fullscreenElement || document.webkitFullscreenElement));
+        };
+        document.addEventListener("fullscreenchange", onFsChange);
+        document.addEventListener("webkitfullscreenchange", onFsChange);
+        return () => {
+          document.removeEventListener("fullscreenchange", onFsChange);
+          document.removeEventListener("webkitfullscreenchange", onFsChange);
+        };
+      }, []);
+
+      const openAdminPanel = () => {
+        if (window.location.hash !== "#admin") {
+          window.location.hash = "#admin";
+        }
+        setView("admin");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      const closeAdminPanel = () => {
+        if (window.location.hash === "#admin") {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+        setView("home");
+      };
+
+      const handleBrandClick = () => {
+        const ref = brandTapRef.current;
+        ref.count += 1;
+        clearTimeout(ref.timer);
+        if (ref.count >= 5) {
+          ref.count = 0;
+          openAdminPanel();
+          return;
+        }
+        ref.timer = setTimeout(() => {
+          if (ref.count > 0 && ref.count < 5) {
+            setView("home");
+          }
+          ref.count = 0;
+        }, 650);
+      };
+
+      const completeGoogleAuthSession = (userObj) => {
+        const savedLocal = loadJson(STORAGE_KEYS.googleUser, null);
+        const finalName =
+          savedLocal && savedLocal.uid === userObj.uid && savedLocal.customName
+            ? savedLocal.name
+            : userObj.name;
+        const mergedUser = { ...userObj, name: finalName };
+        setGoogleUser(mergedUser);
+        setProfileNameInput(finalName || "");
+        saveJson(STORAGE_KEYS.googleUser, mergedUser);
+        if (finalName) {
+          setCustomerName(finalName);
+        }
+        setAuthErrorMsg("");
+        setShowGoogleModal(false);
+        showToast(t("تم تسجيل الدخول بحساب Google", "Signed in with Google"));
+        if (pendingCartAction) {
+          const { prod, qtyToAdd, color, size } = pendingCartAction;
+          setPendingCartAction(null);
+          insertIntoCartNow(prod, qtyToAdd, color, size);
+        }
+      };
+
+      const handleSaveBuyerProfileName = (e) => {
+        e.preventDefault();
+        if (!googleUser) return;
+        const clean = profileNameInput.trim();
+        if (!clean) {
+          showToast(t("يرجى كتابة الاسم أولاً", "Please enter a name first"));
+          return;
+        }
+        const updated = { ...googleUser, name: clean, customName: true };
+        setGoogleUser(updated);
+        setCustomerName(clean);
+        saveJson(STORAGE_KEYS.googleUser, updated);
+        showToast(t("تم حفظ اسمك في الحساب بنجاح", "Account name saved"));
+      };
+
+      // Listen to Firebase Auth state if available
+      useEffect(() => {
+        if (!firebaseAuth) return;
+        const unsub = firebaseAuth.onAuthStateChanged((user) => {
+          if (user) {
+            const savedLocal = loadJson(STORAGE_KEYS.googleUser, null);
+            const fallbackName = user.displayName || user.email?.split("@")[0] || "Google Account";
+            const finalName =
+              savedLocal && savedLocal.uid === user.uid && savedLocal.customName
+                ? savedLocal.name
+                : fallbackName;
+            const info = {
+              uid: user.uid,
+              name: finalName,
+              email: user.email || "",
+              photo: user.photoURL || "",
+              customName: Boolean(savedLocal?.customName)
+            };
+            setGoogleUser(info);
+            setProfileNameInput(finalName);
+            saveJson(STORAGE_KEYS.googleUser, info);
+            if (!customerName && info.name) {
+              setCustomerName(info.name);
+            }
+          }
+        });
+        return () => unsub();
+      }, []);
+
+      // Subscribe to Firebase Realtime Database for live multi-device sync
+      useEffect(() => {
+        if (!firebaseDb) return;
+
+        const productsRef = firebaseDb.ref("smart_mall/products");
+        const categoriesRef = firebaseDb.ref("smart_mall/categories");
+        const ordersRef = firebaseDb.ref("smart_mall/orders");
+        const govRef = firebaseDb.ref("smart_mall/govRates");
+        const couponsRef = firebaseDb.ref("smart_mall/coupons");
+
+        const onProducts = (snap) => {
+          const list = normalizeArraySnapshot(snap.val(), []);
+          skipNextCloudSyncRef.current.products = true;
+          setProducts(list);
+          saveJson(STORAGE_KEYS.products, list);
+        };
+
+        const onCategories = (snap) => {
+          const raw = snap.val();
+          if (raw) {
+            const list = normalizeArraySnapshot(raw, INITIAL_CATEGORIES);
+            skipNextCloudSyncRef.current.categories = true;
+            setCategories(list);
+            saveJson(STORAGE_KEYS.categories, list);
+          } else {
+            const localCats = loadJson(STORAGE_KEYS.categories, INITIAL_CATEGORIES);
+            if (localCats.length > 0) {
+              categoriesRef.set(localCats).catch(() => {});
+            }
+          }
+        };
+
+        const onOrders = (snap) => {
+          const list = normalizeArraySnapshot(snap.val(), []);
+          skipNextCloudSyncRef.current.orders = true;
+          setOrders(list);
+          saveJson(STORAGE_KEYS.orders, list);
+        };
+
+        const onGov = (snap) => {
+          const raw = snap.val();
+          if (raw) {
+            const list = normalizeArraySnapshot(raw, INITIAL_GOV_RATES);
+            skipNextCloudSyncRef.current.govRates = true;
+            setGovRates(list);
+            saveJson(STORAGE_KEYS.govRates, list);
+          } else {
+            const localGovs = loadJson(STORAGE_KEYS.govRates, INITIAL_GOV_RATES);
+            if (localGovs.length > 0) {
+              govRef.set(localGovs).catch(() => {});
+            }
+          }
+        };
+
+        const onCoupons = (snap) => {
+          const list = normalizeArraySnapshot(snap.val(), []);
+          skipNextCloudSyncRef.current.coupons = true;
+          setCoupons(list);
+          saveJson(STORAGE_KEYS.coupons, list);
+        };
+
+        productsRef.on("value", onProducts);
+        categoriesRef.on("value", onCategories);
+        ordersRef.on("value", onOrders);
+        govRef.on("value", onGov);
+        couponsRef.on("value", onCoupons);
+
+        return () => {
+          productsRef.off("value", onProducts);
+          categoriesRef.off("value", onCategories);
+          ordersRef.off("value", onOrders);
+          govRef.off("value", onGov);
+          couponsRef.off("value", onCoupons);
+        };
+      }, []);
+
+      useEffect(() => {
+        const onHashChange = () => {
+          if (window.location.hash === "#admin") {
+            setView("admin");
+          }
+        };
+        const onKeyDown = (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+            e.preventDefault();
+            openAdminPanel();
+          }
+        };
+        window.addEventListener("hashchange", onHashChange);
+        window.addEventListener("keydown", onKeyDown);
+        return () => {
+          window.removeEventListener("hashchange", onHashChange);
+          window.removeEventListener("keydown", onKeyDown);
+        };
+      }, []);
+
+      useEffect(() => {
+        saveJson(STORAGE_KEYS.products, products);
+        if (firebaseDb) {
+          if (skipNextCloudSyncRef.current.products) {
+            skipNextCloudSyncRef.current.products = false;
+          } else {
+            firebaseDb.ref("smart_mall/products").set(products).catch(() => {});
+          }
+        }
+      }, [products]);
+
+      useEffect(() => {
+        saveJson(STORAGE_KEYS.categories, categories);
+        if (firebaseDb) {
+          if (skipNextCloudSyncRef.current.categories) {
+            skipNextCloudSyncRef.current.categories = false;
+          } else {
+            firebaseDb.ref("smart_mall/categories").set(categories).catch(() => {});
+          }
+        }
+      }, [categories]);
+
+      useEffect(() => {
+        saveJson(STORAGE_KEYS.govRates, govRates);
+        if (firebaseDb) {
+          if (skipNextCloudSyncRef.current.govRates) {
+            skipNextCloudSyncRef.current.govRates = false;
+          } else {
+            firebaseDb.ref("smart_mall/govRates").set(govRates).catch(() => {});
+          }
+        }
+      }, [govRates]);
+
+      useEffect(() => {
+        saveJson(STORAGE_KEYS.orders, orders);
+        if (firebaseDb) {
+          if (skipNextCloudSyncRef.current.orders) {
+            skipNextCloudSyncRef.current.orders = false;
+          } else {
+            firebaseDb.ref("smart_mall/orders").set(orders).catch(() => {});
+          }
+        }
+      }, [orders]);
+
+      useEffect(() => {
+        saveJson(STORAGE_KEYS.coupons, coupons);
+        if (firebaseDb) {
+          if (skipNextCloudSyncRef.current.coupons) {
+            skipNextCloudSyncRef.current.coupons = false;
+          } else {
+            firebaseDb.ref("smart_mall/coupons").set(coupons).catch(() => {});
+          }
+        }
+      }, [coupons]);
+
+      useEffect(() => { saveJson(STORAGE_KEYS.cart, cart); }, [cart]);
+      useEffect(() => { saveJson(STORAGE_KEYS.favorites, favorites); }, [favorites]);
+      useEffect(() => { saveJson(STORAGE_KEYS.compare, compareIds); }, [compareIds]);
+      useEffect(() => { saveJson(STORAGE_KEYS.recent, recentIds); }, [recentIds]);
+      useEffect(() => { saveJson(STORAGE_KEYS.settings, settings); }, [settings]);
+
+      useEffect(() => {
+        document.documentElement.lang = settings.lang;
+        document.documentElement.dir = settings.lang === "ar" ? "rtl" : "ltr";
+        document.body.classList.toggle("light-theme", settings.theme === "light");
+        document.documentElement.classList.toggle("monochrome-mode", Boolean(settings.monochrome));
+      }, [settings]);
+
+      const matchedGov = useMemo(() => {
+        const typed = (settings.customGovInput || "").trim().toLowerCase();
+        if (typed) {
+          const foundByText = govRates.find(
+            (g) =>
+              (g.ar && g.ar.toLowerCase().includes(typed)) ||
+              (g.en && g.en.toLowerCase().includes(typed))
+          );
+          if (foundByText) {
+            return { ...foundByText, matchedByText: true };
+          }
+          const fallbackFee = govRates[0]?.fee ?? 5000;
+          return {
+            id: "custom",
+            ar: settings.customGovInput.trim(),
+            en: settings.customGovInput.trim(),
+            fee: fallbackFee,
+            matchedByText: false
+          };
+        }
+        const byId = govRates.find((g) => g.id === settings.selectedGovId) || govRates[0];
+        return byId ? { ...byId, matchedByText: true } : { id: "default", ar: "بغداد", en: "Baghdad", fee: 5000 };
+      }, [govRates, settings.selectedGovId, settings.customGovInput]);
+
+      const getCategoryLabel = (catId) => {
+        const found = categories.find((c) => c.id === catId);
+        if (!found) return settings.lang === "ar" ? "غير مصنف" : "Uncategorized";
+        return settings.lang === "ar" ? found.ar : (found.en || found.ar);
+      };
+
+      const isProductAvailable = (p) => {
+        if (p.available === false) return false;
+        return Number(p.stock || 0) > 0;
+      };
+
+      const getStockStatus = (p) => {
+        if (!isProductAvailable(p)) {
+          return { key: "out", label: t("غير متوفر", "Unavailable"), color: "#EF4444" };
+        }
+        return { key: "in", label: t("متوفر", "Available"), color: "#10B981" };
+      };
+
+      const filteredProducts = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        return products.filter((p) => {
+          if (selectedCategory !== "all" && p.category !== selectedCategory) return false;
+          if (!q) return true;
+          const hay = [
+            p.nameAr,
+            p.nameEn,
+            p.brand,
+            p.descAr,
+            p.descEn,
+            getCategoryLabel(p.category)
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+          return hay.includes(q);
+        });
+      }, [products, selectedCategory, searchQuery, categories, settings.lang]);
+
+      const openProductDetail = (prod) => {
+        setActiveProductId(prod.id);
+        setSelectedColor((prod.colors && prod.colors[0]) || "");
+        setSelectedSize((prod.sizes && prod.sizes[0]) || "");
+        setActiveImgIdx(0);
+        setDetailQty(1);
+        setRecentIds((prev) => [prod.id, ...prev.filter((id) => id !== prod.id)].slice(0, 8));
+        setView("detail");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      const insertIntoCartNow = (prod, qtyToAdd = 1, color = "", size = "") => {
+        const maxStock = Math.max(1, Number(prod.stock || 1));
+        const cleanQtyToAdd = Math.max(1, Number(qtyToAdd || 1));
+        setCart((prev) => {
+          const idx = prev.findIndex(
+            (item) => item.id === prod.id && item.color === color && item.size === size
+          );
+          if (idx >= 0) {
+            const nextQty = Math.min(maxStock, prev[idx].qty + cleanQtyToAdd);
+            const copy = [...prev];
+            copy[idx] = { ...copy[idx], qty: nextQty };
+            return copy;
+          }
+          return [
+            ...prev,
+            {
+              id: prod.id,
+              nameAr: prod.nameAr,
+              nameEn: prod.nameEn,
+              price: Number(prod.price || 0),
+              image: (prod.images && prod.images[0]) || "",
+              qty: Math.min(maxStock, cleanQtyToAdd),
+              color,
+              size
+            }
+          ];
+        });
+        showToast(
+          t(
+            `تمت إضافة (${cleanQtyToAdd}) إلى العربة`,
+            `Added (${cleanQtyToAdd}) to cart`
+          )
+        );
+      };
+
+      const addToCart = (prod, qtyToAdd = 1, color = "", size = "") => {
+        if (!isProductAvailable(prod)) {
+          showToast(t("القطعة غير متوفرة حالياً", "Item is currently unavailable"));
+          return;
+        }
+        if (!googleUser) {
+          setAuthErrorMsg("");
+          setPendingCartAction({ prod, qtyToAdd, color, size });
+          setShowGoogleModal(true);
+          return;
+        }
+        insertIntoCartNow(prod, qtyToAdd, color, size);
+      };
+
+      const handleGoogleSignIn = async () => {
+        setAuthBusy(true);
+        setAuthErrorMsg("");
+        try {
+          if (firebaseAuth && firebase.auth && firebase.auth.GoogleAuthProvider) {
+            const isWebOrigin =
+              window.location.protocol === "http:" || window.location.protocol === "https:";
+            if (!isWebOrigin) {
+              throw new Error("LOCAL_FILE_ORIGIN");
+            }
+            const provider = new firebase.auth.GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: "select_account" });
+            const result = await firebaseAuth.signInWithPopup(provider);
+            const u = result.user;
+            const userObj = {
+              uid: u.uid,
+              name: u.displayName || u.email?.split("@")[0] || "Google Account",
+              email: u.email || "",
+              photo: u.photoURL || ""
+            };
+            completeGoogleAuthSession(userObj);
+          } else {
+            throw new Error("AUTH_UNAVAILABLE");
+          }
+        } catch (err) {
+          if (
+            err &&
+            (err.code === "auth/popup-blocked" ||
+              err.code === "auth/operation-not-supported-in-this-environment") &&
+            firebaseAuth &&
+            (window.location.protocol === "http:" || window.location.protocol === "https:")
+          ) {
+            try {
+              const provider = new firebase.auth.GoogleAuthProvider();
+              await firebaseAuth.signInWithRedirect(provider);
+              return;
+            } catch {}
+          }
+          setAuthErrorMsg(
+            t(
+              "تعذر فتح نافذة Google التلقائية. يمكنك إدخال اسمك وإيميلك أدناه لتسجيل الدخول فوراً:",
+              "Google popup could not open in this environment. Enter your name and email below to sign in:"
+            )
+          );
+        } finally {
+          setAuthBusy(false);
+        }
+      };
+
+      const handleManualGoogleSubmit = (e) => {
+        e.preventDefault();
+        const cleanEmail = manualGoogleEmail.trim();
+        const cleanName =
+          manualGoogleName.trim() ||
+          (cleanEmail.includes("@") ? cleanEmail.split("@")[0] : "");
+        if (!cleanName && !cleanEmail) {
+          setAuthErrorMsg(
+            t("يرجى كتابة الاسم أو البريد الإلكتروني", "Please enter your name or email")
+          );
+          return;
+        }
+        const userObj = {
+          uid: "g-" + Date.now(),
+          name: cleanName || "حساب Google",
+          email: cleanEmail,
+          photo: ""
+        };
+        setManualGoogleName("");
+        setManualGoogleEmail("");
+        completeGoogleAuthSession(userObj);
+      };
+
+      const handleGoogleSignOut = async () => {
+        try {
+          if (firebaseAuth) {
+            await firebaseAuth.signOut();
+          }
+        } catch {}
+        setGoogleUser(null);
+        setProfileNameInput("");
+        localStorage.removeItem(STORAGE_KEYS.googleUser);
+        showToast(t("تم تسجيل الخروج من حساب Google", "Signed out from Google"));
+      };
+
+      const toggleFavorite = (id) => {
+        setFavorites((prev) =>
+          prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+        );
+      };
+
+      const toggleCompare = (id) => {
+        setCompareIds((prev) => {
+          if (prev.includes(id)) return prev.filter((x) => x !== id);
+          if (prev.length >= 2) {
+            return [prev[1], id];
+          }
+          return [...prev, id];
+        });
+        showToast(t("تم تحديث قائمة المقارنة", "Comparison list updated"));
+      };
+
+      const updateCartQty = (index, delta) => {
+        setCart((prev) => {
+          const item = prev[index];
+          if (!item) return prev;
+          const prod = products.find((p) => p.id === item.id);
+          const maxStock = prod ? Math.max(1, Number(prod.stock || 1)) : item.qty + 1;
+          const nextQty = item.qty + delta;
+          if (nextQty <= 0) {
+            return prev.filter((_, i) => i !== index);
+          }
+          if (nextQty > maxStock) {
+            showToast(t("تجاوزت الكمية المتوفرة", "Exceeds available stock"));
+            return prev;
+          }
+          const copy = [...prev];
+          copy[index] = { ...item, qty: nextQty };
+          return copy;
+        });
+      };
+
+      const subtotal = cart.reduce((sum, i) => sum + Number(i.price || 0) * Number(i.qty || 1), 0);
+      const deliveryFee = cart.length > 0 ? Number(matchedGov.fee || 0) : 0;
+
+      const validAppliedCoupon = useMemo(() => {
+        if (!appliedCoupon) return null;
+        const found = coupons.find((c) => c.id === appliedCoupon.id && c.active !== false);
+        if (!found) return null;
+        if (subtotal < Number(found.minOrder || 0)) return null;
+        return found;
+      }, [appliedCoupon, coupons, subtotal]);
+
+      const discountAmount = useMemo(() => {
+        if (!validAppliedCoupon || subtotal <= 0) return 0;
+        if (validAppliedCoupon.discountType === "percent") {
+          return Math.min(subtotal, Math.round((subtotal * Number(validAppliedCoupon.discountValue || 0)) / 100));
+        }
+        return Math.min(subtotal, Number(validAppliedCoupon.discountValue || 0));
+      }, [validAppliedCoupon, subtotal]);
+
+      const grandTotal = Math.max(0, subtotal - discountAmount + deliveryFee);
+
+      const handleApplyCoupon = () => {
+        const cleanCode = couponCodeInput.trim().toUpperCase();
+        if (!cleanCode) {
+          showToast(t("أدخل كود القسيمة أولاً", "Enter a coupon code first"));
+          return;
+        }
+        const found = coupons.find(
+          (c) => (c.code || "").toUpperCase() === cleanCode && c.active !== false
+        );
+        if (!found) {
+          showToast(t("كود القسيمة غير صالح أو منتهي", "Invalid or inactive coupon code"));
+          return;
+        }
+        if (subtotal < Number(found.minOrder || 0)) {
+          showToast(
+            t(
+              `الحد الأدنى لاستخدام القسيمة هو ${formatIQD(found.minOrder, "ar")}`,
+              `Minimum order for this coupon is ${formatIQD(found.minOrder, "en")}`
+            )
+          );
+          return;
+        }
+        setAppliedCoupon(found);
+        showToast(t("تم تطبيق قسيمة الخصم بنجاح!", "Coupon applied successfully!"));
+      };
+
+      const handlePlaceOrder = (e) => {
+        e.preventDefault();
+        if (!googleUser) {
+          setShowGoogleModal(true);
+          return;
+        }
+        if (cart.length === 0) {
+          showToast(t("العربة فارغة", "Cart is empty"));
+          return;
+        }
+        const finalCustomerName = (customerName || googleUser?.name || "").trim();
+        if (!finalCustomerName || !customerPhone.trim() || !customerAddress.trim()) {
+          showToast(t("يرجى إدخال الاسم والهاتف والعنوان", "Please fill name, phone, and address"));
+          return;
+        }
+
+        for (const item of cart) {
+          const prod = products.find((p) => p.id === item.id);
+          if (!prod || !isProductAvailable(prod) || Number(prod.stock || 0) < item.qty) {
+            showToast(
+              t(
+                `القطعة غير متوفرة أو الكمية غير كافية: ${item.nameAr}`,
+                `Unavailable or insufficient stock for: ${item.nameEn || item.nameAr}`
+              )
+            );
+            return;
+          }
+        }
+
+        setProducts((prev) =>
+          prev.map((p) => {
+            const orderedQty = cart
+              .filter((c) => c.id === p.id)
+              .reduce((s, c) => s + Number(c.qty || 0), 0);
+            if (!orderedQty) return p;
+            const nextStock = Math.max(0, Number(p.stock || 0) - orderedQty);
+            return {
+              ...p,
+              stock: nextStock,
+              available: nextStock > 0 ? (p.available !== false) : false,
+              soldCount: Number(p.soldCount || 0) + orderedQty
+            };
+          })
+        );
+
+        const govLabel = settings.lang === "ar" ? matchedGov.ar : (matchedGov.en || matchedGov.ar);
+        const code = "SM-" + Math.floor(100000 + Math.random() * 900000);
+        const newOrder = {
+          id: code,
+          createdAt: new Date().toLocaleString(settings.lang === "ar" ? "ar-IQ" : "en-US"),
+          customerUid: googleUser?.uid || "",
+          customerName: finalCustomerName,
+          customerEmail: googleUser?.email || "",
+          customerPhone: customerPhone.trim(),
+          customerAddress: `${govLabel} - ${customerAddress.trim()}`,
+          notes: orderNotes.trim(),
+          items: cart,
+          subtotal,
+          discount: discountAmount,
+          couponCode: validAppliedCoupon ? validAppliedCoupon.code : "",
+          deliveryFee,
+          total: grandTotal,
+          status: "New Order"
+        };
+
+        setOrders((prev) => [newOrder, ...prev]);
+        setCart([]);
+        setAppliedCoupon(null);
+        setCouponCodeInput("");
+        setCustomerPhone("");
+        setCustomerAddress("");
+        setOrderNotes("");
+        setLastOrderMsg(
+          `${t("تم إرسال كل العربة في طلب واحد بنجاح! رقم الطلب:", "All cart items submitted in one order! Order ID:")} ${code}`
+        );
+        showToast(t("تم تأكيد طلب العربة بالكامل", "Full cart order placed"));
+      };
+
+      const handleAdminLogin = (e) => {
+        e.preventDefault();
+        if (adminPassInput === ADMIN_CODE) {
+          setAdminUnlocked(true);
+          setAdminPassInput("");
+          showToast(t("تم فتح لوحة الإدارة", "Admin panel unlocked"));
+        } else {
+          showToast(t("الرمز السري غير صحيح", "Invalid secret code"));
+        }
+      };
+
+      const resetProdForm = () => {
+        setEditingProductId(null);
+        setProdForm({
+          nameAr: "",
+          nameEn: "",
+          brand: "",
+          category: categories[0]?.id || "other",
+          price: "",
+          stock: "10",
+          available: true,
+          minStock: "3",
+          featured: false,
+          descAr: "",
+          descEn: "",
+          colorsText: "",
+          sizesText: "",
+          images: [],
+          imgUrlInput: ""
+        });
+      };
+
+      const startEditProduct = (prod) => {
+        setEditingProductId(prod.id);
+        setProdForm({
+          nameAr: prod.nameAr || "",
+          nameEn: prod.nameEn || "",
+          brand: prod.brand || "",
+          category: prod.category || "other",
+          price: String(prod.price ?? ""),
+          stock: String(prod.stock ?? "1"),
+          available: isProductAvailable(prod),
+          minStock: String(prod.minStock ?? "3"),
+          featured: Boolean(prod.featured),
+          descAr: prod.descAr || "",
+          descEn: prod.descEn || "",
+          colorsText: (prod.colors || []).join(", "),
+          sizesText: (prod.sizes || []).join(", "),
+          images: prod.images || [],
+          imgUrlInput: ""
+        });
+        setAdminTab("products");
+      };
+
+      const toggleProductAvailability = (prodId) => {
+        setProducts((prev) =>
+          prev.map((p) => {
+            if (p.id !== prodId) return p;
+            const currentlyAvail = isProductAvailable(p);
+            const nextAvail = !currentlyAvail;
+            const nextStock = nextAvail
+              ? (Number(p.stock || 0) > 0 ? Number(p.stock) : 10)
+              : Number(p.stock || 0);
+            return {
+              ...p,
+              available: nextAvail,
+              stock: nextStock
+            };
+          })
+        );
+        showToast(t("تم تحديث حالة التوفر وظهورها للناس", "Availability updated for customers"));
+      };
+
+      const handleImageFilesUpload = async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        try {
+          const compressed = await Promise.all(files.map((f) => compressImageFile(f)));
+          setProdForm((prev) => ({
+            ...prev,
+            images: [...prev.images, ...compressed]
+          }));
+          showToast(t("تم رفع صور المنتج", "Product images uploaded"));
+        } catch {
+          showToast(t("تعذر قراءة الصورة", "Failed to read image"));
+        }
+      };
+
+      const handleAddImageUrl = () => {
+        const url = prodForm.imgUrlInput.trim();
+        if (!url) return;
+        setProdForm((prev) => ({
+          ...prev,
+          images: [...prev.images, url],
+          imgUrlInput: ""
+        }));
+      };
+
+      const handleSaveProduct = (e) => {
+        e.preventDefault();
+        if (!prodForm.nameAr.trim() && !prodForm.nameEn.trim()) {
+          showToast(t("يرجى إدخال اسم المنتج", "Please enter product name"));
+          return;
+        }
+        const finalImages =
+          prodForm.images.length > 0
+            ? prodForm.images
+            : [makeSvgDataUrl(prodForm.nameEn || prodForm.nameAr || "SMART MALL", "#101A2C", "#7047EB", "#19C7D9")];
+
+        const parsedStock = Math.max(0, Number(prodForm.stock === "" ? 10 : prodForm.stock));
+        const isAvail = Boolean(prodForm.available) && parsedStock > 0;
+
+        const payload = {
+          nameAr: prodForm.nameAr.trim() || prodForm.nameEn.trim(),
+          nameEn: prodForm.nameEn.trim() || prodForm.nameAr.trim(),
+          brand: prodForm.brand.trim() || "SMART MALL",
+          category: prodForm.category || "other",
+          price: Math.max(0, Number(prodForm.price || 0)),
+          stock: parsedStock,
+          available: isAvail,
+          minStock: Math.max(0, Number(prodForm.minStock || 3)),
+          featured: Boolean(prodForm.featured),
+          descAr: prodForm.descAr.trim(),
+          descEn: prodForm.descEn.trim(),
+          colors: prodForm.colorsText
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          sizes: prodForm.sizesText
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          images: finalImages
+        };
+
+        if (editingProductId) {
+          setProducts((prev) =>
+            prev.map((p) => (p.id === editingProductId ? { ...p, ...payload } : p))
+          );
+          showToast(t("تم تحديث القطعة وظهورها للناس", "Item updated for customers"));
+        } else {
+          setProducts((prev) => [
+            {
+              id: "p-" + Date.now(),
+              soldCount: 0,
+              reviews: [],
+              ...payload
+            },
+            ...prev
+          ]);
+          showToast(t("تم إضافة القطعة وظهورها للناس", "Item added & published"));
+        }
+        resetProdForm();
+      };
+
+      const handleDeleteProduct = (id) => {
+        setProducts((prev) => prev.filter((p) => p.id !== id));
+        setCart((prev) => prev.filter((c) => c.id !== id));
+        setFavorites((prev) => prev.filter((f) => f !== id));
+        setCompareIds((prev) => prev.filter((c) => c !== id));
+        showToast(t("تم حذف القطعة نهائياً", "Product permanently deleted"));
+      };
+
+      const handleDeleteAllProducts = () => {
+        setProducts([]);
+        setCart([]);
+        setFavorites([]);
+        setCompareIds([]);
+        saveJson(STORAGE_KEYS.products, []);
+        showToast(t("تم حذف جميع القطع نهائياً", "All products permanently deleted"));
+      };
+
+      const handleAddCategory = (e) => {
+        e.preventDefault();
+        if (!newCatAr.trim() && !newCatEn.trim()) return;
+        const id = "cat-" + Date.now();
+        setCategories((prev) => [
+          ...prev,
+          {
+            id,
+            ar: newCatAr.trim() || newCatEn.trim(),
+            en: newCatEn.trim() || newCatAr.trim()
+          }
+        ]);
+        setNewCatAr("");
+        setNewCatEn("");
+        showToast(t("تم إضافة القسم", "Category added"));
+      };
+
+      const handleSaveEditCategory = (id) => {
+        setCategories((prev) =>
+          prev.map((c) =>
+            c.id === id
+              ? { ...c, ar: editCatAr.trim() || c.ar, en: editCatEn.trim() || c.en }
+              : c
+          )
+        );
+        setEditingCatId(null);
+        showToast(t("تم تعديل القسم", "Category updated"));
+      };
+
+      const handleDeleteCategory = (id) => {
+        setCategories((prev) => prev.filter((c) => c.id !== id));
+        if (selectedCategory === id) setSelectedCategory("all");
+        showToast(t("تم حذف القسم نهائياً", "Category permanently deleted"));
+      };
+
+      const handleDeleteAllCategories = () => {
+        setCategories([]);
+        setSelectedCategory("all");
+        localStorage.setItem(STORAGE_KEYS.seededCategories, "1");
+        saveJson(STORAGE_KEYS.categories, []);
+        showToast(t("تم حذف جميع الأقسام نهائياً", "All categories permanently deleted"));
+      };
+
+      const handleUpdateGovFee = (id, feeVal) => {
+        const cleanFee = Math.max(0, Number(feeVal || 0));
+        setGovRates((prev) => prev.map((g) => (g.id === id ? { ...g, fee: cleanFee } : g)));
+      };
+
+      const handleAddGov = (e) => {
+        e.preventDefault();
+        if (!newGovAr.trim() && !newGovEn.trim()) return;
+        const id = "gov-" + Date.now();
+        setGovRates((prev) => [
+          ...prev,
+          {
+            id,
+            ar: newGovAr.trim() || newGovEn.trim(),
+            en: newGovEn.trim() || newGovAr.trim(),
+            fee: Math.max(0, Number(newGovFee || 0))
+          }
+        ]);
+        setNewGovAr("");
+        setNewGovEn("");
+        setNewGovFee("");
+        showToast(t("تم إضافة المحافظة وسعر التوصيل", "Governorate & delivery fee added"));
+      };
+
+      // Admin Coupons Handlers
+      const handleCreateCoupon = (e) => {
+        e.preventDefault();
+        const code = couponForm.code.trim().toUpperCase();
+        const val = Number(couponForm.discountValue || 0);
+        if (!code || val <= 0) {
+          showToast(t("يرجى إدخال كود القسيمة وقيمة الخصم", "Enter coupon code and discount value"));
+          return;
+        }
+        const exists = coupons.some((c) => (c.code || "").toUpperCase() === code);
+        if (exists) {
+          showToast(t("هذا الكود موجود مسبقاً", "This coupon code already exists"));
+          return;
+        }
+        const newCoupon = {
+          id: "cp-" + Date.now(),
+          code,
+          titleAr: couponForm.titleAr.trim() || `خصم خاص (${code})`,
+          titleEn: couponForm.titleEn.trim() || `Special Offer (${code})`,
+          discountType: couponForm.discountType,
+          discountValue: val,
+          minOrder: Math.max(0, Number(couponForm.minOrder || 0)),
+          active: true
+        };
+        setCoupons((prev) => [newCoupon, ...prev]);
+        setCouponForm({
+          code: "",
+          titleAr: "",
+          titleEn: "",
+          discountType: "percent",
+          discountValue: "",
+          minOrder: "0"
+        });
+        showToast(t("تم نشر قسيمة الخصم للمشترين", "Discount coupon published"));
+      };
+
+      const toggleCouponActive = (id) => {
+        setCoupons((prev) =>
+          prev.map((c) => (c.id === id ? { ...c, active: c.active === false ? true : false } : c))
+        );
+        showToast(t("تم تحديث حالة القسيمة", "Coupon status updated"));
+      };
+
+      const deleteCoupon = (id) => {
+        setCoupons((prev) => prev.filter((c) => c.id !== id));
+        if (appliedCoupon && appliedCoupon.id === id) {
+          setAppliedCoupon(null);
+        }
+        showToast(t("تم حذف القسيمة نهائياً", "Coupon permanently deleted"));
+      };
+
+      const updateOrderStatus = (orderId, nextStatus) => {
+        setOrders((prev) =>
+          prev.map((o) => {
+            if (o.id !== orderId) return o;
+            if (nextStatus === "Cancelled" && o.status !== "Cancelled") {
+              setProducts((pPrev) =>
+                pPrev.map((prod) => {
+                  const backQty = (o.items || [])
+                    .filter((it) => it.id === prod.id)
+                    .reduce((s, it) => s + Number(it.qty || 0), 0);
+                  if (!backQty) return prod;
+                  const restoredStock = Number(prod.stock || 0) + backQty;
+                  return {
+                    ...prod,
+                    stock: restoredStock,
+                    available: restoredStock > 0
+                  };
+                })
+              );
+            }
+            return { ...o, status: nextStatus };
+          })
+        );
+        showToast(
+          nextStatus === "Cancelled"
+            ? t("تم نقل الطلب إلى الطلبات الملغاة وإرجاع المخزون", "Order moved to Cancelled & stock restored")
+            : t("تم تحديث حالة الطلب", "Order status updated")
+        );
+      };
+
+      const deleteCancelledOrder = (orderId) => {
+        setOrders((prev) => prev.filter((o) => o.id !== orderId));
+        showToast(t("تم مسح الطلب الملغى نهائياً", "Cancelled order permanently deleted"));
+      };
+
+      const deleteAllCancelledOrders = () => {
+        setOrders((prev) => prev.filter((o) => o.status !== "Cancelled"));
+        showToast(t("تم مسح جميع الطلبات الملغاة", "All cancelled orders cleared"));
+      };
+
+      const incomingOrders = useMemo(
+        () => orders.filter((o) => o.status !== "Cancelled"),
+        [orders]
+      );
+
+      const cancelledOrdersList = useMemo(
+        () => orders.filter((o) => o.status === "Cancelled"),
+        [orders]
+      );
+
+      const buyerOrders = useMemo(() => {
+        if (!googleUser) return [];
+        return orders.filter(
+          (o) =>
+            (googleUser.uid && o.customerUid === googleUser.uid) ||
+            (googleUser.email &&
+              o.customerEmail &&
+              o.customerEmail.toLowerCase() === googleUser.email.toLowerCase())
+        );
+      }, [orders, googleUser]);
+
+      const activeCoupons = useMemo(
+        () => coupons.filter((c) => c.active !== false),
+        [coupons]
+      );
+
+      const stats = useMemo(() => {
+        const totalOrders = orders.length;
+        const newOrders = orders.filter((o) => o.status === "New Order").length;
+        const completedOrders = orders.filter((o) => o.status === "Delivered").length;
+        const cancelledOrders = cancelledOrdersList.length;
+        const totalSales = orders
+          .filter((o) => o.status !== "Cancelled")
+          .reduce((s, o) => s + Number(o.total || 0), 0);
+        const totalProducts = products.length;
+        const availableProducts = products.filter((p) => isProductAvailable(p)).length;
+        const outOfStock = products.filter((p) => !isProductAvailable(p)).length;
+        return {
+          totalOrders,
+          newOrders,
+          completedOrders,
+          cancelledOrders,
+          totalSales,
+          totalProducts,
+          availableProducts,
+          outOfStock
+        };
+      }, [orders, products, cancelledOrdersList]);
+
+      const activeProduct = products.find((p) => p.id === activeProductId) || null;
+      const comparedProducts = products.filter((p) => compareIds.includes(p.id));
+      const favoriteProducts = products.filter((p) => favorites.includes(p.id));
+      const trackedOrder = orders.find(
+        (o) => o.id.toLowerCase() === trackOrderCode.trim().toLowerCase()
+      );
+      const cartTotalCount = cart.reduce((s, i) => s + Number(i.qty || 1), 0);
+
+      return (
+        <div className="app-shell">
+          <header className="topbar">
+            <div className="container topbar-inner">
+              <div className="brand-group">
+                <div className="brand" onClick={handleBrandClick}>
+                  <span className="brand-badge">S</span>
+                  <span>
+                    SMART <span className="brand-gold">MALL</span>
+                  </span>
+                </div>
+              </div>
+
+              <div className="controls-row">
+                <select
+                  className="cat-select"
+                  value={selectedCategory}
+                  onChange={(e) => {
+                    setSelectedCategory(e.target.value);
+                    setView("home");
+                  }}
+                >
+                  <option value="all">{t("جميع الأقسام", "All Categories")}</option>
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {settings.lang === "ar" ? cat.ar : cat.en || cat.ar}
+                    </option>
+                  ))}
+                </select>
+
+                <div className="search-box">
+                  <span>🔍</span>
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      if (view !== "home") setView("home");
+                    }}
+                    placeholder={t("ابحث...", "Search...")}
+                  />
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <main className="container">
+            {view === "home" && (
+              <>
+                {filteredProducts.length === 0 ? (
+                  <div className="panel" style={{ textAlign: "center", padding: "30px 12px" }}>
+                    <p style={{ fontWeight: 800, marginBottom: "6px", fontSize: "13px" }}>
+                      {t("لا توجد قطع معروضة حالياً", "No items displayed yet")}
+                    </p>
+                    <p style={{ color: "var(--muted-dark)", fontSize: "11.5px" }}>
+                      {t("سيتم عرض القطع هنا فور إضافتها.", "Items will appear here once added.")}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="products-grid">
+                    {filteredProducts.map((prod) => {
+                      const isFav = favorites.includes(prod.id);
+                      const isCompared = compareIds.includes(prod.id);
+                      const status = getStockStatus(prod);
+                      const avail = isProductAvailable(prod);
+                      const imgSrc = (prod.images && prod.images[0]) || "";
+                      return (
+                        <article
+                          key={prod.id}
+                          className="product-card"
+                          onClick={() => openProductDetail(prod)}
+                        >
+                          <div className="product-img-wrap">
+                            {imgSrc && <img src={imgSrc} alt={prod.nameAr} />}
+                            <button
+                              type="button"
+                              className={`card-fav-btn ${isFav ? "active" : ""}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleFavorite(prod.id);
+                              }}
+                              title={t("المفضلة", "Favorite")}
+                            >
+                              ♥
+                            </button>
+                          </div>
+
+                          <div className="card-body">
+                            <div className="card-title">
+                              {settings.lang === "ar" ? prod.nameAr : prod.nameEn || prod.nameAr}
+                            </div>
+                            <div className="card-sub">
+                              <span>{getCategoryLabel(prod.category)}</span>
+                              <span>•</span>
+                              <strong style={{ color: status.color }}>{status.label}</strong>
+                            </div>
+                            <div className="card-price">{formatIQD(prod.price, settings.lang)}</div>
+
+                            <MaskedProductContact product={prod} lang={settings.lang} />
+
+                            <div className="card-actions" onClick={(e) => e.stopPropagation()}>
+                              <button
+                                type="button"
+                                className="btn-sm btn-add"
+                                disabled={!avail}
+                                onClick={() =>
+                                  addToCart(
+                                    prod,
+                                    1,
+                                    (prod.colors && prod.colors[0]) || "",
+                                    (prod.sizes && prod.sizes[0]) || ""
+                                  )
+                                }
+                              >
+                                {avail ? t("إضافة للعربة", "Add to Cart") : t("غير متوفر", "Unavailable")}
+                              </button>
+                              <button
+                                type="button"
+                                className="btn-sm btn-cmp"
+                                onClick={() => toggleCompare(prod.id)}
+                                title={t("مقارنة", "Compare")}
+                              >
+                                {isCompared ? "✓" : "⚖"}
+                              </button>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            )}
+
+            {view === "details" && (
+              <div className="panel">
+                <div className="panel-header">
+                  <h2 className="section-title">
+                    {t("شرح مفصل عن القطع", "Detailed Explanation of Items")}
+                  </h2>
+                </div>
+
+                {products.length === 0 ? (
+                  <p style={{ color: "var(--muted-dark)", fontSize: "12px" }}>
+                    {t("لا توجد قطع متوفرة للشرح حالياً.", "No items available to explain.")}
+                  </p>
+                ) : (
+                  products.map((prod) => {
+                    const status = getStockStatus(prod);
+                    const avail = isProductAvailable(prod);
+                    return (
+                      <div key={prod.id} className="details-list-card">
+                        <div
+                          style={{
+                            height: "86px",
+                            background: "#0E1626",
+                            borderRadius: "8px",
+                            display: "grid",
+                            placeItems: "center",
+                            padding: "4px",
+                            cursor: "pointer"
+                          }}
+                          onClick={() => openProductDetail(prod)}
+                        >
+                          {(prod.images || [])[0] && (
+                            <img
+                              src={prod.images[0]}
+                              alt={prod.nameAr}
+                              style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }}
+                            />
+                          )}
+                        </div>
+
+                        <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", gap: "6px", flexWrap: "wrap" }}>
+                            <strong style={{ fontSize: "12.5px" }}>
+                              {settings.lang === "ar" ? prod.nameAr : prod.nameEn || prod.nameAr}
+                            </strong>
+                            <span style={{ color: "var(--gold)", fontWeight: 800, fontSize: "12px" }}>
+                              {formatIQD(prod.price, settings.lang)}
+                            </span>
+                          </div>
+
+                          <div style={{ fontSize: "10.5px", color: "var(--muted-dark)" }}>
+                            {t("القسم:", "Category:")} {getCategoryLabel(prod.category)} •{" "}
+                            {t("الماركة:", "Brand:")} {prod.brand || "SMART MALL"} •{" "}
+                            <span style={{ color: status.color, fontWeight: 700 }}>
+                              {status.label}
+                            </span>
+                          </div>
+
+                          <p style={{ fontSize: "11.5px", lineHeight: 1.5 }}>
+                            {settings.lang === "ar"
+                              ? prod.descAr || "لا يوجد وصف إضافي."
+                              : prod.descEn || prod.descAr || "No extra description."}
+                          </p>
+
+                          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginTop: "4px" }}>
+                            <button
+                              type="button"
+                              className="btn-primary"
+                              disabled={!avail}
+                              onClick={() => addToCart(prod, 1)}
+                            >
+                              {avail ? t("إضافة للعربة", "Add to Cart") : t("غير متوفر", "Unavailable")}
+                            </button>
+                            <button
+                              type="button"
+                              className="icon-btn"
+                              onClick={() => openProductDetail(prod)}
+                            >
+                              {t("عرض كامل", "Full View")}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            )}
+
+            {view === "detail" && activeProduct && (
+              <div className="panel">
+                <div className="panel-header">
+                  <button className="icon-btn" onClick={() => setView("home")}>
+                    {t("← العودة للمنتجات", "← Back to Products")}
+                  </button>
+                  <span style={{ fontSize: "11px", color: "var(--muted-dark)", fontWeight: 700 }}>
+                    {getCategoryLabel(activeProduct.category)}
+                  </span>
+                </div>
+
+                <div className="detail-grid">
+                  <div>
+                    <div className="detail-main-img">
+                      {(activeProduct.images || [])[activeImgIdx] && (
+                        <img
+                          src={activeProduct.images[activeImgIdx]}
+                          alt={activeProduct.nameAr}
+                        />
+                      )}
+                    </div>
+                    {(activeProduct.images || []).length > 1 && (
+                      <div className="thumbs-row">
+                        {activeProduct.images.map((src, i) => (
+                          <button
+                            key={i}
+                            type="button"
+                            className={`thumb-btn ${i === activeImgIdx ? "active" : ""}`}
+                            onClick={() => setActiveImgIdx(i)}
+                          >
+                            <img src={src} alt="" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                    <h1 style={{ fontSize: "16px", fontWeight: 800 }}>
+                      {settings.lang === "ar"
+                        ? activeProduct.nameAr
+                        : activeProduct.nameEn || activeProduct.nameAr}
+                    </h1>
+                    <div style={{ fontSize: "11px", color: "var(--muted-dark)" }}>
+                      {t("الماركة:", "Brand:")} <strong>{activeProduct.brand || "SMART MALL"}</strong> •{" "}
+                      {t("الحالة:", "Status:")}{" "}
+                      <strong style={{ color: getStockStatus(activeProduct).color }}>
+                        {getStockStatus(activeProduct).label}
+                      </strong>
+                    </div>
+
+                    <div style={{ fontSize: "16px", fontWeight: 800, color: "var(--gold)" }}>
+                      {formatIQD(activeProduct.price, settings.lang)}
+                    </div>
+
+                    <p style={{ fontSize: "12px", lineHeight: 1.55 }}>
+                      {settings.lang === "ar"
+                        ? activeProduct.descAr
+                        : activeProduct.descEn || activeProduct.descAr}
+                    </p>
+
+                    {(activeProduct.colors || []).length > 0 && (
+                      <div>
+                        <div style={{ fontSize: "11px", fontWeight: 700, marginBottom: "4px" }}>
+                          {t("اللون:", "Color:")}
+                        </div>
+                        <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
+                          {activeProduct.colors.map((c) => (
+                            <button
+                              key={c}
+                              type="button"
+                              className={`chip ${selectedColor === c ? "active" : ""}`}
+                              onClick={() => setSelectedColor(c)}
+                            >
+                              {c}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {(activeProduct.sizes || []).length > 0 && (
+                      <div>
+                        <div style={{ fontSize: "11px", fontWeight: 700, marginBottom: "4px" }}>
+                          {t("القياس:", "Size:")}
+                        </div>
+                        <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
+                          {activeProduct.sizes.map((s) => (
+                            <button
+                              key={s}
+                              type="button"
+                              className={`chip ${selectedSize === s ? "active" : ""}`}
+                              onClick={() => setSelectedSize(s)}
+                            >
+                              {s}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <MaskedProductContact product={activeProduct} lang={settings.lang} />
+
+                    <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "4px", flexWrap: "wrap" }}>
+                      <div className="qty-stepper" aria-label={t("اختيار عدد القطع", "Select quantity")}>
+                        <button
+                          type="button"
+                          className="qty-btn"
+                          disabled={!isProductAvailable(activeProduct) || detailQty <= 1}
+                          onClick={() => setDetailQty((q) => Math.max(1, Number(q || 1) - 1))}
+                          title={t("إنقاص الكمية", "Decrease quantity")}
+                        >
+                          -
+                        </button>
+                        <span className="qty-val">{detailQty}</span>
+                        <button
+                          type="button"
+                          className="qty-btn"
+                          disabled={
+                            !isProductAvailable(activeProduct) ||
+                            detailQty >= Math.max(1, Number(activeProduct.stock || 1))
+                          }
+                          onClick={() =>
+                            setDetailQty((q) =>
+                              Math.min(
+                                Math.max(1, Number(activeProduct.stock || 1)),
+                                Number(q || 1) + 1
+                              )
+                            )
+                          }
+                          title={t("زيادة الكمية", "Increase quantity")}
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        style={{ flex: 1, minWidth: "120px" }}
+                        disabled={!isProductAvailable(activeProduct)}
+                        onClick={() =>
+                          addToCart(activeProduct, detailQty, selectedColor, selectedSize)
+                        }
+                      >
+                        {isProductAvailable(activeProduct)
+                          ? `${t("إضافة إلى العربة", "Add to Cart")} (${formatIQD(Number(activeProduct.price || 0) * detailQty, settings.lang)})`
+                          : t("غير متوفر حالياً", "Currently Unavailable")}
+                      </button>
+
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        onClick={() => toggleCompare(activeProduct.id)}
+                      >
+                        {compareIds.includes(activeProduct.id)
+                          ? t("في المقارنة ✓", "In Compare ✓")
+                          : t("مقارنة", "Compare")}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {view === "compare" && (
+              <div className="panel">
+                <div className="panel-header">
+                  <h2 className="section-title">{t("مقارنة المنتجات", "Product Comparison")}</h2>
+                  <div style={{ display: "flex", gap: "6px" }}>
+                    {compareIds.length > 0 && (
+                      <button className="btn-danger" onClick={() => setCompareIds([])}>
+                        {t("تفريغ المقارنة", "Clear Comparison")}
+                      </button>
+                    )}
+                    <button className="icon-btn" onClick={() => setView("settings")}>
+                      {t("← العودة", "← Back")}
+                    </button>
+                  </div>
+                </div>
+
+                {comparedProducts.length < 2 ? (
+                  <p style={{ color: "var(--muted-dark)", fontSize: "11.5px" }}>
+                    {t(
+                      "اختر منتجين على الأقل من زر (⚖) في بطاقات المنتجات للمقارنة بينهما.",
+                      "Select at least two products using (⚖) on product cards to compare side by side."
+                    )}
+                  </p>
+                ) : (
+                  <div className="compare-grid">
+                    {comparedProducts.slice(0, 2).map((p) => {
+                      const other = comparedProducts.find((x) => x.id !== p.id);
+                      const isCheaper = other ? Number(p.price) < Number(other.price) : false;
+                      return (
+                        <div
+                          key={p.id}
+                          style={{
+                            background: "var(--bg-dark)",
+                            border: "1px solid var(--border-dark)",
+                            borderRadius: "10px",
+                            padding: "10px",
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "6px"
+                          }}
+                        >
+                          <div style={{ height: "120px", display: "grid", placeItems: "center" }}>
+                            {(p.images || [])[0] && (
+                              <img
+                                src={p.images[0]}
+                                alt={p.nameAr}
+                                style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }}
+                              />
+                            )}
+                          </div>
+                          <div style={{ fontWeight: 800, fontSize: "12px" }}>
+                            {settings.lang === "ar" ? p.nameAr : p.nameEn || p.nameAr}
+                          </div>
+                          <div style={{ color: "var(--gold)", fontWeight: 800, fontSize: "12px" }}>
+                            {formatIQD(p.price, settings.lang)}{" "}
+                            {isCheaper && (
+                              <span style={{ color: "#10B981", fontSize: "10px" }}>
+                                • {t("السعر الأقل", "Lower Price")}
+                              </span>
+                            )}
+                          </div>
+                          <div style={{ fontSize: "11px", color: "var(--muted-dark)" }}>
+                            {t("القسم:", "Category:")} {getCategoryLabel(p.category)} |{" "}
+                            <strong style={{ color: getStockStatus(p).color }}>
+                              {getStockStatus(p).label}
+                            </strong>
+                          </div>
+                          <div style={{ fontSize: "11px" }}>
+                            {settings.lang === "ar" ? p.descAr : p.descEn || p.descAr}
+                          </div>
+                          <MaskedProductContact product={p} lang={settings.lang} />
+                          <div style={{ display: "flex", gap: "6px", marginTop: "auto" }}>
+                            <button
+                              className="btn-primary"
+                              style={{ flex: 1 }}
+                              disabled={!isProductAvailable(p)}
+                              onClick={() => addToCart(p, 1)}
+                            >
+                              {t("إضافة للعربة", "Add to Cart")}
+                            </button>
+                            <button className="btn-danger" onClick={() => toggleCompare(p.id)}>
+                              {t("إزالة", "Remove")}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {view === "favorites" && (
+              <div className="panel">
+                <div className="panel-header">
+                  <h2 className="section-title">{t("المفضلة", "Favorites")}</h2>
+                  <button className="icon-btn" onClick={() => setView("settings")}>
+                    {t("← العودة", "← Back")}
+                  </button>
+                </div>
+                {favoriteProducts.length === 0 ? (
+                  <p style={{ color: "var(--muted-dark)", fontSize: "11.5px" }}>
+                    {t("لا توجد منتجات في المفضلة بعد.", "No favorite products yet.")}
+                  </p>
+                ) : (
+                  <div className="products-grid">
+                    {favoriteProducts.map((prod) => (
+                      <div
+                        key={prod.id}
+                        className="product-card"
+                        onClick={() => openProductDetail(prod)}
+                      >
+                        <div className="product-img-wrap">
+                          {(prod.images || [])[0] && (
+                            <img src={prod.images[0]} alt={prod.nameAr} />
+                          )}
+                        </div>
+                        <div className="card-body">
+                          <div className="card-title">
+                            {settings.lang === "ar" ? prod.nameAr : prod.nameEn || prod.nameAr}
+                          </div>
+                          <div className="card-price">{formatIQD(prod.price, settings.lang)}</div>
+                          <MaskedProductContact product={prod} lang={settings.lang} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {view === "cart" && (
+              <div className="panel">
+                <div className="panel-header">
+                  <h2 className="section-title">
+                    {t("العربة وإرسال الطلب دفعة واحدة", "Cart & Batch Checkout")}
+                  </h2>
+                  <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
+                    {googleUser ? (
+                      <span style={{ fontSize: "10.5px", color: "#34D399", fontWeight: 700 }}>
+                        ✓ {googleUser.name}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        onClick={() => {
+                          setAuthErrorMsg("");
+                          setShowGoogleModal(true);
+                        }}
+                      >
+                        {t("تسجيل دخول Google", "Google Sign-In")}
+                      </button>
+                    )}
+                    {cart.length > 0 && (
+                      <button className="btn-danger" onClick={() => { setCart([]); setAppliedCoupon(null); }}>
+                        {t("تفريغ العربة", "Clear Cart")}
+                      </button>
+                    )}
+                    <button className="icon-btn" onClick={() => setView("home")}>
+                      {t("← متابعة التسوق", "← Continue Shopping")}
+                    </button>
+                  </div>
+                </div>
+
+                {lastOrderMsg && (
+                  <div
+                    style={{
+                      background: "var(--emerald-bg)",
+                      border: "1px solid var(--emerald)",
+                      borderRadius: "10px",
+                      padding: "10px",
+                      marginBottom: "10px",
+                      fontWeight: 800,
+                      fontSize: "11.5px",
+                      color: "#34D399"
+                    }}
+                  >
+                    {lastOrderMsg}
+                  </div>
+                )}
+
+                {cart.length === 0 ? (
+                  <div style={{ marginBottom: "12px" }}>
+                    <p style={{ color: "var(--muted-dark)", fontSize: "11.5px", marginBottom: "8px" }}>
+                      {t(
+                        "العربة فارغة حالياً. أضف عدة قطع ثم أرسلها كلها في طلب واحد.",
+                        "Your cart is empty. Add multiple items and submit them together in one order."
+                      )}
+                    </p>
+                    <button type="button" className="btn-primary" onClick={() => setView("home")}>
+                      {t("تصفح القطع", "Browse Items")}
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="table-wrap" style={{ marginBottom: "12px" }}>
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>{t("المنتج", "Product")}</th>
+                            <th>{t("السعر", "Price")}</th>
+                            <th>{t("الكمية", "Qty")}</th>
+                            <th>{t("المجموع", "Subtotal")}</th>
+                            <th></th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {cart.map((item, idx) => (
+                            <tr key={`${item.id}-${idx}`}>
+                              <td style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                                {item.image && (
+                                  <img
+                                    src={item.image}
+                                    alt=""
+                                    style={{ width: "30px", height: "30px", objectFit: "contain" }}
+                                  />
+                                )}
+                                <span>
+                                  {settings.lang === "ar" ? item.nameAr : item.nameEn || item.nameAr}
+                                  {item.color ? ` (${item.color})` : ""}
+                                  {item.size ? ` [${item.size}]` : ""}
+                                </span>
+                              </td>
+                              <td>{formatIQD(item.price, settings.lang)}</td>
+                              <td>
+                                <div style={{ display: "inline-flex", gap: "5px", alignItems: "center" }}>
+                                  <button
+                                    type="button"
+                                    className="icon-btn"
+                                    onClick={() => updateCartQty(idx, -1)}
+                                  >
+                                    -
+                                  </button>
+                                  <strong>{item.qty}</strong>
+                                  <button
+                                    type="button"
+                                    className="icon-btn"
+                                    onClick={() => updateCartQty(idx, 1)}
+                                  >
+                                    +
+                                  </button>
+                                </div>
+                              </td>
+                              <td style={{ color: "var(--gold)", fontWeight: 800 }}>
+                                {formatIQD(Number(item.price) * Number(item.qty), settings.lang)}
+                              </td>
+                              <td>
+                                <button
+                                  type="button"
+                                  className="btn-danger"
+                                  onClick={() =>
+                                    setCart((prev) => prev.filter((_, i) => i !== idx))
+                                  }
+                                >
+                                  ✕
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Coupon Apply Box */}
+                    <div
+                      style={{
+                        background: "var(--bg-dark)",
+                        border: "1px dashed var(--gold)",
+                        borderRadius: "10px",
+                        padding: "9px",
+                        marginBottom: "10px",
+                        display: "flex",
+                        gap: "6px",
+                        alignItems: "center",
+                        flexWrap: "wrap"
+                      }}
+                    >
+                      <input
+                        type="text"
+                        className="input-field"
+                        style={{ maxWidth: "200px", textTransform: "uppercase" }}
+                        placeholder={t("كود قسيمة الخصم (إن وجد)", "Coupon code (optional)")}
+                        value={couponCodeInput}
+                        onChange={(e) => setCouponCodeInput(e.target.value)}
+                      />
+                      <button type="button" className="btn-gold" onClick={handleApplyCoupon}>
+                        {t("تطبيق القسيمة", "Apply Coupon")}
+                      </button>
+                      {validAppliedCoupon && (
+                        <span style={{ fontSize: "11px", color: "#34D399", fontWeight: 800 }}>
+                          ✓ {validAppliedCoupon.code} (-{formatIQD(discountAmount, settings.lang)})
+                        </span>
+                      )}
+                    </div>
+
+                    <div
+                      style={{
+                        background: "var(--bg-dark)",
+                        border: "1px solid var(--border-dark)",
+                        borderRadius: "10px",
+                        padding: "10px",
+                        marginBottom: "12px",
+                        fontSize: "11.5px"
+                      }}
+                    >
+                      <div>
+                        {t("عدد القطع في العربة:", "Items in Cart:")}{" "}
+                        <strong>{cartTotalCount}</strong> •{" "}
+                        {t("مجموع المنتجات:", "Items Subtotal:")}{" "}
+                        <strong>{formatIQD(subtotal, settings.lang)}</strong>
+                      </div>
+                      {discountAmount > 0 && (
+                        <div style={{ color: "#34D399", fontWeight: 700 }}>
+                          {t("خصم القسيمة:", "Coupon Discount:")}{" "}
+                          <strong>-{formatIQD(discountAmount, settings.lang)}</strong>
+                        </div>
+                      )}
+                      <div>
+                        {t("محافظة التوصيل:", "Delivery Governorate:")}{" "}
+                        <strong>
+                          {settings.lang === "ar" ? matchedGov.ar : (matchedGov.en || matchedGov.ar)}
+                        </strong>{" "}
+                        — {t("أجور التوصيل:", "Delivery Fee:")}{" "}
+                        <strong style={{ color: "var(--cyan)" }}>
+                          {formatIQD(deliveryFee, settings.lang)}
+                        </strong>
+                      </div>
+                      <div style={{ fontSize: "13px", color: "var(--gold)", marginTop: "4px" }}>
+                        {t("الإجمالي الكلي لكل العربة:", "Grand Total (All Items):")}{" "}
+                        <strong>{formatIQD(grandTotal, settings.lang)}</strong>
+                      </div>
+                    </div>
+
+                    <form onSubmit={handlePlaceOrder} className="form-grid two">
+                      <input
+                        type="text"
+                        className="input-field"
+                        placeholder={t("الاسم الكامل *", "Full Name *")}
+                        value={customerName}
+                        onChange={(e) => setCustomerName(e.target.value)}
+                      />
+                      <input
+                        type="tel"
+                        className="input-field"
+                        placeholder={t("رقم الهاتف *", "Phone Number *")}
+                        value={customerPhone}
+                        onChange={(e) => setCustomerPhone(e.target.value)}
+                      />
+                      <input
+                        type="text"
+                        className="input-field"
+                        placeholder={t("عنوان التوصيل بالتفصيل *", "Delivery Address *")}
+                        value={customerAddress}
+                        onChange={(e) => setCustomerAddress(e.target.value)}
+                      />
+                      <input
+                        type="text"
+                        className="input-field"
+                        placeholder={t("ملاحظات إضافية", "Additional Notes")}
+                        value={orderNotes}
+                        onChange={(e) => setOrderNotes(e.target.value)}
+                      />
+                      <div style={{ gridColumn: "1 / -1", display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+                        <button type="submit" className="btn-primary">
+                          {t("إرسال كل العربة في طلب واحد", "Submit All Cart Items Once")}
+                        </button>
+                      </div>
+                    </form>
+                  </>
+                )}
+
+                <hr style={{ margin: "14px 0", borderColor: "var(--border-dark)" }} />
+                <div style={{ fontWeight: 800, fontSize: "12px", marginBottom: "6px" }}>
+                  {t("تتبع حالة الطلب", "Track Your Order")}
+                </div>
+                <div style={{ display: "flex", gap: "6px", maxWidth: "360px" }}>
+                  <input
+                    type="text"
+                    className="input-field"
+                    placeholder={t("أدخل رقم الطلب مثل SM-123456", "Enter Order ID e.g. SM-123456")}
+                    value={trackOrderCode}
+                    onChange={(e) => setTrackOrderCode(e.target.value)}
+                  />
+                </div>
+                {trackOrderCode.trim() && (
+                  <div style={{ marginTop: "6px", fontSize: "11px" }}>
+                    {trackedOrder ? (
+                      <div>
+                        <strong>{trackedOrder.id}</strong> —{" "}
+                        <span style={{ color: "var(--cyan)", fontWeight: 800 }}>
+                          {trackedOrder.status}
+                        </span>{" "}
+                        ({formatIQD(trackedOrder.total, settings.lang)})
+                      </div>
+                    ) : (
+                      <span style={{ color: "var(--muted-dark)" }}>
+                        {t("لم يتم العثور على طلب بهذا الرقم", "No order found with this ID")}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {view === "settings" && (
+              <div className="panel">
+                <div className="panel-header">
+                  <h2 className="section-title">
+                    {t("حساب المشتري والإعدادات", "Buyer Account & Settings")}
+                  </h2>
+                  <div style={{ display: "flex", gap: "6px" }}>
+                    <button className="icon-btn" onClick={() => setView("favorites")}>
+                      <span>♥ {t("المفضلة", "Favorites")}</span>
+                      <span className="pill-count">{favorites.length}</span>
+                    </button>
+                    <button className="icon-btn" onClick={() => setView("compare")}>
+                      <span>⚖ {t("المقارنة", "Compare")}</span>
+                      <span className="pill-count">{compareIds.length}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* 1. Account, Google Sign-in & Custom Display Name */}
+                <div className="sub-card">
+                  <div className="sub-card-title">
+                    <span>👤 {t("الحساب والاسم الشخصي", "Account & Profile Name")}</span>
+                    {googleUser && (
+                      <button type="button" className="btn-danger" onClick={handleGoogleSignOut}>
+                        {t("تسجيل خروج", "Sign Out")}
+                      </button>
+                    )}
+                  </div>
+
+                  {!googleUser ? (
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" }}>
+                      <span style={{ fontSize: "11.5px", color: "var(--muted-dark)" }}>
+                        {t("سجل دخولك بحساب Google لتخصيص اسمك وحفظ طلباتك.", "Sign in with Google to set your name and track your orders.")}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn-cyan"
+                        onClick={() => {
+                          setAuthErrorMsg("");
+                          setShowGoogleModal(true);
+                        }}
+                      >
+                        {t("تسجيل الدخول بحساب Google", "Sign in with Google")}
+                      </button>
+                    </div>
+                  ) : (
+                    <div style={{ display: "grid", gap: "8px" }}>
+                      <div style={{ fontSize: "11px", color: "#34D399", fontWeight: 700 }}>
+                        ✓ {t("مسجل الدخول:", "Signed in:")} {googleUser.email || googleUser.name}
+                      </div>
+                      <form onSubmit={handleSaveBuyerProfileName} style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                        <input
+                          type="text"
+                          className="input-field"
+                          style={{ flex: 1, minWidth: "180px" }}
+                          placeholder={t("اكتب اسمك الذي سيظهر في حسابك وطلباتك", "Enter your display name")}
+                          value={profileNameInput}
+                          onChange={(e) => setProfileNameInput(e.target.value)}
+                        />
+                        <button type="submit" className="btn-primary">
+                          {t("حفظ الاسم", "Save Name")}
+                        </button>
+                      </form>
+                    </div>
+                  )}
+                </div>
+
+                {/* 2. My Orders Section */}
+                <div className="sub-card">
+                  <div className="sub-card-title">
+                    <span>📦 {t("الطلبات التي أوصيت بها", "My Orders")}</span>
+                    <span className="pill-count">{buyerOrders.length}</span>
+                  </div>
+
+                  {!googleUser ? (
+                    <p style={{ fontSize: "11px", color: "var(--muted-dark)" }}>
+                      {t("سجل دخولك لعرض الطلبات الخاصة بحسابك.", "Sign in to view orders linked to your account.")}
+                    </p>
+                  ) : buyerOrders.length === 0 ? (
+                    <p style={{ fontSize: "11px", color: "var(--muted-dark)" }}>
+                      {t("لم تقم بطلب أي قطعة حتى الآن.", "You haven't ordered any items yet.")}
+                    </p>
+                  ) : (
+                    <div style={{ display: "grid", gap: "7px" }}>
+                      {buyerOrders.map((ord) => (
+                        <div
+                          key={ord.id}
+                          style={{
+                            background: "var(--card-dark)",
+                            border: "1px solid var(--border-dark)",
+                            borderRadius: "8px",
+                            padding: "8px 10px",
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            gap: "8px",
+                            flexWrap: "wrap"
+                          }}
+                        >
+                          <div>
+                            <div style={{ fontWeight: 800, fontSize: "11.5px" }}>
+                              {ord.id} —{" "}
+                              <span style={{ color: ord.status === "Cancelled" ? "#F87171" : "var(--cyan)" }}>
+                                {ord.status}
+                              </span>
+                            </div>
+                            <div style={{ fontSize: "10px", color: "var(--muted-dark)" }}>
+                              {ord.createdAt} • {(ord.items || []).map((it) => `${settings.lang === "ar" ? it.nameAr : (it.nameEn || it.nameAr)} (×${it.qty})`).join("، ")}
+                            </div>
+                          </div>
+                          <div style={{ color: "var(--gold)", fontWeight: 800, fontSize: "11.5px" }}>
+                            {formatIQD(ord.total, settings.lang)}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* 3. Available Discount Coupons Section */}
+                <div className="sub-card">
+                  <div className="sub-card-title">
+                    <span>🎟️ {t("القسائم المتوفرة للعروض والخصومات", "Available Discount Coupons")}</span>
+                    <span className="pill-count">{activeCoupons.length}</span>
+                  </div>
+
+                  {activeCoupons.length === 0 ? (
+                    <p style={{ fontSize: "11px", color: "var(--muted-dark)" }}>
+                      {t("لا توجد قسائم خصم متاحة حالياً، ترقب العروض القادمة!", "No active discount coupons right now.")}
+                    </p>
+                  ) : (
+                    <div style={{ display: "grid", gap: "7px" }}>
+                      {activeCoupons.map((cp) => (
+                        <div key={cp.id} className="coupon-ticket">
+                          <div>
+                            <div style={{ fontWeight: 800, fontSize: "11.5px", color: "var(--gold)" }}>
+                              {settings.lang === "ar" ? cp.titleAr : (cp.titleEn || cp.titleAr)}
+                            </div>
+                            <div style={{ fontSize: "10.5px", color: "var(--text-dark)" }}>
+                              {t("قيمة الخصم:", "Discount:")}{" "}
+                              <strong style={{ color: "#34D399" }}>
+                                {cp.discountType === "percent"
+                                  ? `${cp.discountValue}%`
+                                  : formatIQD(cp.discountValue, settings.lang)}
+                              </strong>
+                              {Number(cp.minOrder || 0) > 0 && (
+                                <span style={{ color: "var(--muted-dark)" }}>
+                                  {" "}• {t("الحد الأدنى:", "Min order:")} {formatIQD(cp.minOrder, settings.lang)}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                            <code
+                              style={{
+                                background: "var(--bg-dark)",
+                                border: "1px solid var(--border-dark)",
+                                padding: "4px 8px",
+                                borderRadius: "6px",
+                                fontWeight: 800,
+                                color: "var(--cyan)",
+                                fontSize: "11px"
+                              }}
+                            >
+                              {cp.code}
+                            </code>
+                            <button
+                              type="button"
+                              className="btn-cyan"
+                              onClick={() => {
+                                setCouponCodeInput(cp.code);
+                                copyTextToClipboard(
+                                  cp.code,
+                                  t(`تم نسخ الكود (${cp.code}) وتجهيزه للعربة`, `Copied (${cp.code})`)
+                                );
+                              }}
+                            >
+                              {t("نسخ الكود", "Copy Code")}
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* 4. App Settings: Theme, Language, Fullscreen, Monochrome Colorblindness */}
+                <div className="sub-card">
+                  <div className="sub-card-title">
+                    <span>⚙️ {t("الإعدادات والمظهر", "App Settings & Display")}</span>
+                  </div>
+
+                  <div className="form-grid two">
+                    <div>
+                      <div style={{ fontSize: "11px", fontWeight: 700, marginBottom: "5px" }}>
+                        {t("المظهر (ليلي / نهاري)", "Theme (Dark / Light)")}
+                      </div>
+                      <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                        <button
+                          type="button"
+                          className={`chip ${settings.theme === "dark" ? "active" : ""}`}
+                          onClick={() => setSettings((s) => ({ ...s, theme: "dark" }))}
+                        >
+                          🌙 {t("الوضع الليلي", "Dark Mode")}
+                        </button>
+                        <button
+                          type="button"
+                          className={`chip ${settings.theme === "light" ? "active" : ""}`}
+                          onClick={() => setSettings((s) => ({ ...s, theme: "light" }))}
+                        >
+                          ☀️ {t("الوضع النهاري", "Light Mode")}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div style={{ fontSize: "11px", fontWeight: 700, marginBottom: "5px" }}>
+                        {t("اللغة / Language", "Language / اللغة")}
+                      </div>
+                      <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                        <button
+                          type="button"
+                          className={`chip ${settings.lang === "ar" ? "active" : ""}`}
+                          onClick={() => setSettings((s) => ({ ...s, lang: "ar" }))}
+                        >
+                          العربية
+                        </button>
+                        <button
+                          type="button"
+                          className={`chip ${settings.lang === "en" ? "active" : ""}`}
+                          onClick={() => setSettings((s) => ({ ...s, lang: "en" }))}
+                        >
+                          English
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div style={{ fontSize: "11px", fontWeight: 700, marginBottom: "5px" }}>
+                        {t("حجم العرض", "Screen Display")}
+                      </div>
+                      <button
+                        type="button"
+                        className={`chip ${isFullscreen ? "active" : ""}`}
+                        onClick={toggleFullScreen}
+                      >
+                        ⛶ {isFullscreen ? t("إنهاء ملء الشاشة", "Exit Fullscreen") : t("ملء الشاشة حسب جهازك", "Fullscreen Mode")}
+                      </button>
+                    </div>
+
+                    <div>
+                      <div style={{ fontSize: "11px", fontWeight: 700, marginBottom: "5px" }}>
+                        {t("إمكانية الوصول", "Accessibility")}
+                      </div>
+                      <button
+                        type="button"
+                        className={`chip ${settings.monochrome ? "active" : ""}`}
+                        onClick={() =>
+                          setSettings((s) => ({ ...s, monochrome: !s.monochrome }))
+                        }
+                      >
+                        👁️ {t("عمى الألوان الأحادي", "Monochrome Colorblind Mode")}{" "}
+                        {settings.monochrome ? "✓" : ""}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 5. Delivery Cost Calculator */}
+                <div className="sub-card">
+                  <div className="sub-card-title">
+                    <span>🚚 {t("تكلفة التوصيل إلى محافظتك", "Delivery Cost to Your Governorate")}</span>
+                  </div>
+
+                  <div className="form-grid two">
+                    <div>
+                      <div style={{ fontSize: "10.5px", color: "var(--muted-dark)", marginBottom: "4px" }}>
+                        {t("اكتب اسم محافظتك", "Type your governorate name")}
+                      </div>
+                      <input
+                        type="text"
+                        className="input-field"
+                        placeholder={t("مثال: بغداد، البصرة، صلاح الدين...", "e.g. Baghdad, Basra, Saladin...")}
+                        value={settings.customGovInput || ""}
+                        onChange={(e) =>
+                          setSettings((s) => ({ ...s, customGovInput: e.target.value }))
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <div style={{ fontSize: "10.5px", color: "var(--muted-dark)", marginBottom: "4px" }}>
+                        {t("أو اختر من القائمة", "Or select from list")}
+                      </div>
+                      <select
+                        className="select-field"
+                        value={settings.selectedGovId || "baghdad"}
+                        onChange={(e) =>
+                          setSettings((s) => ({
+                            ...s,
+                            selectedGovId: e.target.value,
+                            customGovInput: ""
+                          }))
+                        }
+                      >
+                        {govRates.map((g) => (
+                          <option key={g.id} value={g.id}>
+                            {settings.lang === "ar" ? g.ar : (g.en || g.ar)} — {formatIQD(g.fee, settings.lang)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      marginTop: "10px",
+                      padding: "8px 10px",
+                      borderRadius: "8px",
+                      background: "var(--emerald-bg)",
+                      border: "1px solid rgba(16, 185, 129, 0.4)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "8px",
+                      flexWrap: "wrap",
+                      fontSize: "11.5px",
+                      fontWeight: 800
+                    }}
+                  >
+                    <span>
+                      {t("المحافظة:", "Governorate:")}{" "}
+                      {settings.lang === "ar" ? matchedGov.ar : (matchedGov.en || matchedGov.ar)}
+                    </span>
+                    <span style={{ color: "#34D399" }}>
+                      {t("تكلفة التوصيل:", "Delivery Cost:")} {formatIQD(matchedGov.fee, settings.lang)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* 6. Technical Support & Financial Support (Discord, Instagram, SuperKey) */}
+                <div className="sub-card" style={{ marginBottom: 0 }}>
+                  <div className="sub-card-title">
+                    <span>🎧 {t("الدعم الفني والدعم المادي", "Technical & Financial Support")}</span>
+                  </div>
+
+                  <div className="support-grid">
+                    <div className="support-card">
+                      <div style={{ fontWeight: 800, fontSize: "12px", color: "#818CF8" }}>
+                        💬 {t("سيرفر الدسكورد (Discord)", "Discord Server")}
+                      </div>
+                      <p style={{ fontSize: "10.5px", color: "var(--muted-dark)", lineHeight: 1.4 }}>
+                        {t("تواصل معنا مباشرة للاستفسارات والدعم الفني السريع.", "Join our Discord for quick support.")}
+                      </p>
+                      <a
+                        href={DISCORD_URL}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-primary"
+                        style={{ textAlign: "center", marginTop: "auto" }}
+                      >
+                        {t("فتح الدسكورد", "Open Discord")}
+                      </a>
+                    </div>
+
+                    <div className="support-card">
+                      <div style={{ fontWeight: 800, fontSize: "12px", color: "#F472B6" }}>
+                        📸 {t("حساب الإنستغرام (Instagram)", "Instagram Account")}
+                      </div>
+                      <p style={{ fontSize: "10.5px", color: "var(--muted-dark)", lineHeight: 1.4 }}>
+                        {t("تابع أحدث العروض والمنتجات وتواصل عبر الرسائل.", "Follow us on Instagram for updates.")}
+                      </p>
+                      <a
+                        href={INSTAGRAM_URL}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-cyan"
+                        style={{ textAlign: "center", marginTop: "auto" }}
+                      >
+                        {t("فتح الإنستغرام", "Open Instagram")}
+                      </a>
+                    </div>
+
+                    <div className="support-card">
+                      <div style={{ fontWeight: 800, fontSize: "12px", color: "var(--gold)" }}>
+                        💳 {t("دعم مادي — سوبر كي / ماستر", "Support via SuperKey / MasterCard")}
+                      </div>
+                      <div
+                        style={{
+                          background: "var(--bg-dark)",
+                          border: "1px solid var(--border-dark)",
+                          borderRadius: "7px",
+                          padding: "5px 8px",
+                          fontWeight: 800,
+                          fontSize: "12px",
+                          color: "var(--gold)",
+                          direction: "ltr",
+                          textAlign: "center",
+                          letterSpacing: "0.06em"
+                        }}
+                      >
+                        {SUPERKEY_CARD_NUMBER}
+                      </div>
+                      <button
+                        type="button"
+                        className="btn-gold"
+                        style={{ marginTop: "auto" }}
+                        onClick={() =>
+                          copyTextToClipboard(
+                            SUPERKEY_CARD_NUMBER,
+                            t("تم نسخ رقم بطاقة سوبر كي بنجاح", "SuperKey card number copied")
+                          )
+                        }
+                      >
+                        {t("نسخ رقم الماستر (سوبر كي)", "Copy Card Number")}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {view === "admin" && (
+              <div className="panel">
+                <div className="panel-header">
+                  <h2 className="section-title">
+                    {t("إدارة المتجر", "Store Management")}
+                  </h2>
+                  <div style={{ display: "flex", gap: "6px" }}>
+                    {adminUnlocked && (
+                      <button
+                        type="button"
+                        className="btn-danger"
+                        onClick={() => setAdminUnlocked(false)}
+                      >
+                        {t("قفل", "Lock")}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={closeAdminPanel}
+                    >
+                      {t("← العودة", "← Back")}
+                    </button>
+                  </div>
+                </div>
+
+                {!adminUnlocked ? (
+                  <form onSubmit={handleAdminLogin} style={{ maxWidth: "300px", display: "grid", gap: "8px" }}>
+                    <input
+                      type="password"
+                      className="input-field"
+                      placeholder={t("أدخل الرمز السري", "Enter secret code")}
+                      value={adminPassInput}
+                      onChange={(e) => setAdminPassInput(e.target.value)}
+                    />
+                    <button type="submit" className="btn-primary">
+                      {t("دخول", "Unlock")}
+                    </button>
+                  </form>
+                ) : (
+                  <>
+                    <div style={{ display: "flex", gap: "5px", flexWrap: "wrap", marginBottom: "12px" }}>
+                      {[
+                        { id: "products", ar: "المنتجات", en: "Products" },
+                        { id: "orders", ar: "الطلبات", en: "Orders" },
+                        { id: "coupons", ar: "القسائم", en: "Coupons" },
+                        { id: "categories", ar: "الأقسام", en: "Categories" },
+                        { id: "delivery", ar: "أسعار التوصيل", en: "Delivery Rates" },
+                        { id: "stats", ar: "الإحصائيات", en: "Analytics" }
+                      ].map((tab) => (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          className={`chip ${adminTab === tab.id ? "active" : ""}`}
+                          onClick={() => setAdminTab(tab.id)}
+                        >
+                          {t(tab.ar, tab.en)}
+                        </button>
+                      ))}
+                    </div>
+
+                    {adminTab === "stats" && (
+                      <div className="stats-grid">
+                        <div className="stat-card">
+                          <div className="stat-label">{t("إجمالي المبيعات", "Total Sales")}</div>
+                          <div className="stat-val">{formatIQD(stats.totalSales, settings.lang)}</div>
+                        </div>
+                        <div className="stat-card">
+                          <div className="stat-label">{t("إجمالي الطلبات", "Total Orders")}</div>
+                          <div className="stat-val">{stats.totalOrders}</div>
+                        </div>
+                        <div className="stat-card">
+                          <div className="stat-label">{t("طلبات جديدة", "New Orders")}</div>
+                          <div className="stat-val">{stats.newOrders}</div>
+                        </div>
+                        <div className="stat-card">
+                          <div className="stat-label">{t("طلبات ملغاة", "Cancelled Orders")}</div>
+                          <div className="stat-val" style={{ color: "var(--danger)" }}>
+                            {stats.cancelledOrders}
+                          </div>
+                        </div>
+                        <div className="stat-card">
+                          <div className="stat-label">{t("إجمالي القطع", "Total Items")}</div>
+                          <div className="stat-val">{stats.totalProducts}</div>
+                        </div>
+                        <div className="stat-card">
+                          <div className="stat-label">{t("قطع متوفرة", "Available Items")}</div>
+                          <div className="stat-val" style={{ color: "var(--emerald)" }}>
+                            {stats.availableProducts}
+                          </div>
+                        </div>
+                        <div className="stat-card">
+                          <div className="stat-label">{t("قطع غير متوفرة", "Unavailable Items")}</div>
+                          <div className="stat-val" style={{ color: "var(--danger)" }}>
+                            {stats.outOfStock}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {adminTab === "products" && (
+                      <div>
+                        <form
+                          onSubmit={handleSaveProduct}
+                          style={{
+                            background: "var(--bg-dark)",
+                            border: "1px solid var(--border-dark)",
+                            borderRadius: "10px",
+                            padding: "10px",
+                            marginBottom: "12px"
+                          }}
+                        >
+                          <div style={{ fontWeight: 800, fontSize: "12px", marginBottom: "8px" }}>
+                            {editingProductId
+                              ? t("تعديل قطعة", "Edit Item")
+                              : t("إضافة قطعة جديدة (تظهر للناس مباشرة)", "Add New Item (Published Immediately)")}
+                          </div>
+
+                          <div className="form-grid two">
+                            <input
+                              type="text"
+                              className="input-field"
+                              placeholder={t("اسم القطعة بالعربي *", "Item Name (Arabic) *")}
+                              value={prodForm.nameAr}
+                              onChange={(e) =>
+                                setProdForm((f) => ({ ...f, nameAr: e.target.value }))
+                              }
+                            />
+                            <input
+                              type="text"
+                              className="input-field"
+                              placeholder={t("اسم القطعة بالإنجليزي", "Item Name (English)")}
+                              value={prodForm.nameEn}
+                              onChange={(e) =>
+                                setProdForm((f) => ({ ...f, nameEn: e.target.value }))
+                              }
+                            />
+                            <input
+                              type="number"
+                              className="input-field"
+                              placeholder={t("السعر بالدينار العراقي *", "Price (IQD) *")}
+                              value={prodForm.price}
+                              onChange={(e) =>
+                                setProdForm((f) => ({ ...f, price: e.target.value }))
+                              }
+                            />
+                            <input
+                              type="number"
+                              className="input-field"
+                              placeholder={t("الكمية في المخزون", "Stock Quantity")}
+                              value={prodForm.stock}
+                              onChange={(e) =>
+                                setProdForm((f) => ({ ...f, stock: e.target.value }))
+                              }
+                            />
+                            <select
+                              className="select-field"
+                              value={prodForm.category}
+                              onChange={(e) =>
+                                setProdForm((f) => ({ ...f, category: e.target.value }))
+                              }
+                            >
+                              {categories.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {settings.lang === "ar" ? c.ar : c.en || c.ar}
+                                </option>
+                              ))}
+                              <option value="other">{t("منتجات أخرى", "Other Products")}</option>
+                            </select>
+                            <input
+                              type="text"
+                              className="input-field"
+                              placeholder={t("الماركة", "Brand")}
+                              value={prodForm.brand}
+                              onChange={(e) =>
+                                setProdForm((f) => ({ ...f, brand: e.target.value }))
+                              }
+                            />
+                            <input
+                              type="text"
+                              className="input-field"
+                              placeholder={t("الوصف بالعربي", "Description (Arabic)")}
+                              value={prodForm.descAr}
+                              onChange={(e) =>
+                                setProdForm((f) => ({ ...f, descAr: e.target.value }))
+                              }
+                            />
+                            <input
+                              type="text"
+                              className="input-field"
+                              placeholder={t("الوصف بالإنجليزي", "Description (English)")}
+                              value={prodForm.descEn}
+                              onChange={(e) =>
+                                setProdForm((f) => ({ ...f, descEn: e.target.value }))
+                              }
+                            />
+                            <input
+                              type="text"
+                              className="input-field"
+                              placeholder={t("الألوان (مثال: أحمر, أزرق)", "Colors (e.g. Red, Blue)")}
+                              value={prodForm.colorsText}
+                              onChange={(e) =>
+                                setProdForm((f) => ({ ...f, colorsText: e.target.value }))
+                              }
+                            />
+                            <input
+                              type="text"
+                              className="input-field"
+                              placeholder={t("القياسات (مثال: XL, L, M)", "Sizes (e.g. XL, L, M)")}
+                              value={prodForm.sizesText}
+                              onChange={(e) =>
+                                setProdForm((f) => ({ ...f, sizesText: e.target.value }))
+                              }
+                            />
+                          </div>
+
+                          <div style={{ marginTop: "8px", display: "flex", gap: "8px", alignItems: "center" }}>
+                            <span style={{ fontSize: "11px", fontWeight: 700 }}>
+                              {t("حالة القطعة عند النشر:", "Availability on publish:")}
+                            </span>
+                            <button
+                              type="button"
+                              className={prodForm.available ? "btn-avail-on" : "btn-avail-off"}
+                              onClick={() =>
+                                setProdForm((f) => ({ ...f, available: !f.available }))
+                              }
+                            >
+                              {prodForm.available
+                                ? t("✓ متوفر للناس", "✓ Available")
+                                : t("✕ غير متوفر", "✕ Unavailable")}
+                            </button>
+                          </div>
+
+                          <div style={{ marginTop: "8px" }}>
+                            <div style={{ fontSize: "11px", fontWeight: 700, marginBottom: "4px" }}>
+                              {t("صور القطعة (رفع من الجهاز أو رابط)", "Item Images (Upload or URL)")}
+                            </div>
+                            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                multiple
+                                onChange={handleImageFilesUpload}
+                                className="input-field"
+                                style={{ maxWidth: "240px" }}
+                              />
+                              <input
+                                type="text"
+                                className="input-field"
+                                style={{ maxWidth: "210px" }}
+                                placeholder={t("رابط صورة (اختياري)", "Image URL (optional)")}
+                                value={prodForm.imgUrlInput}
+                                onChange={(e) =>
+                                  setProdForm((f) => ({ ...f, imgUrlInput: e.target.value }))
+                                }
+                              />
+                              <button type="button" className="btn-cyan" onClick={handleAddImageUrl}>
+                                {t("إضافة رابط", "Add URL")}
+                              </button>
+                            </div>
+
+                            {prodForm.images.length > 0 && (
+                              <div className="thumbs-row">
+                                {prodForm.images.map((src, i) => (
+                                  <div
+                                    key={i}
+                                    style={{
+                                      position: "relative",
+                                      width: "60px",
+                                      height: "60px",
+                                      border: "1px solid var(--border-dark)",
+                                      borderRadius: "7px",
+                                      padding: "3px",
+                                      background: "#0E1626"
+                                    }}
+                                  >
+                                    <img
+                                      src={src}
+                                      alt=""
+                                      style={{ width: "100%", height: "100%", objectFit: "contain" }}
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setProdForm((f) => ({
+                                          ...f,
+                                          images: f.images.filter((_, idx) => idx !== i)
+                                        }))
+                                      }
+                                      style={{
+                                        position: "absolute",
+                                        top: "-5px",
+                                        insetInlineEnd: "-5px",
+                                        width: "17px",
+                                        height: "17px",
+                                        borderRadius: "50%",
+                                        border: "none",
+                                        background: "#EF4444",
+                                        color: "#fff",
+                                        fontSize: "9.5px",
+                                        cursor: "pointer"
+                                      }}
+                                    >
+                                      ✕
+                                    </button>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+
+                          <div style={{ display: "flex", gap: "6px", marginTop: "10px", flexWrap: "wrap" }}>
+                            <button type="submit" className="btn-primary">
+                              {editingProductId
+                                ? t("حفظ التعديلات", "Save Changes")
+                                : t("نشر القطعة الآن", "Publish Item Now")}
+                            </button>
+                            {editingProductId && (
+                              <button type="button" className="icon-btn" onClick={resetProdForm}>
+                                {t("إلغاء", "Cancel")}
+                              </button>
+                            )}
+                          </div>
+                        </form>
+
+                        <div className="panel-header">
+                          <div style={{ fontWeight: 800, fontSize: "12px" }}>
+                            {t("قائمة القطع المضافة", "Added Items")} ({products.length})
+                          </div>
+                          {products.length > 0 && (
+                            <button
+                              type="button"
+                              className="btn-danger"
+                              onClick={handleDeleteAllProducts}
+                            >
+                              {t("حذف جميع القطع نهائياً", "Delete All Items")}
+                            </button>
+                          )}
+                        </div>
+
+                        {products.length === 0 ? (
+                          <p style={{ color: "var(--muted-dark)", fontSize: "11.5px" }}>
+                            {t("لم تقم بإضافة أي قطعة بعد.", "You haven't added any items yet.")}
+                          </p>
+                        ) : (
+                          <div className="table-wrap">
+                            <table>
+                              <thead>
+                                <tr>
+                                  <th>{t("الصورة", "Image")}</th>
+                                  <th>{t("الاسم", "Name")}</th>
+                                  <th>{t("السعر", "Price")}</th>
+                                  <th>{t("التوفر عند الناس", "Availability")}</th>
+                                  <th>{t("إجراءات", "Actions")}</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {products.map((p) => {
+                                  const avail = isProductAvailable(p);
+                                  return (
+                                    <tr key={p.id}>
+                                      <td>
+                                        {(p.images || [])[0] && (
+                                          <img
+                                            src={p.images[0]}
+                                            alt=""
+                                            style={{ width: "34px", height: "34px", objectFit: "contain" }}
+                                          />
+                                        )}
+                                      </td>
+                                      <td>
+                                        <div style={{ fontWeight: 700 }}>{p.nameAr}</div>
+                                        <div style={{ fontSize: "10px", color: "var(--muted-dark)" }}>
+                                          {getCategoryLabel(p.category)}
+                                        </div>
+                                      </td>
+                                      <td>{formatIQD(p.price, settings.lang)}</td>
+                                      <td>
+                                        <button
+                                          type="button"
+                                          className={avail ? "btn-avail-on" : "btn-avail-off"}
+                                          onClick={() => toggleProductAvailability(p.id)}
+                                          title={t("اضغط للتبديل بين متوفر وغير متوفر", "Click to toggle availability")}
+                                        >
+                                          {avail ? t("متوفر ✓", "Available ✓") : t("غير متوفر ✕", "Unavailable ✕")}
+                                        </button>
+                                      </td>
+                                      <td>
+                                        <div style={{ display: "flex", gap: "4px" }}>
+                                          <button
+                                            type="button"
+                                            className="icon-btn"
+                                            onClick={() => startEditProduct(p)}
+                                          >
+                                            {t("تعديل", "Edit")}
+                                          </button>
+                                          <button
+                                            type="button"
+                                            className="btn-danger"
+                                            onClick={() => handleDeleteProduct(p.id)}
+                                          >
+                                            {t("حذف", "Delete")}
+                                          </button>
+                                        </div>
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {adminTab === "coupons" && (
+                      <div>
+                        <form
+                          onSubmit={handleCreateCoupon}
+                          style={{
+                            background: "var(--bg-dark)",
+                            border: "1px solid var(--border-dark)",
+                            borderRadius: "10px",
+                            padding: "10px",
+                            marginBottom: "12px"
+                          }}
+                        >
+                          <div style={{ fontWeight: 800, fontSize: "12px", marginBottom: "8px", color: "var(--gold)" }}>
+                            {t("إنشاء قسيمة خصم جديدة", "Create New Discount Coupon")}
+                          </div>
+
+                          <div className="form-grid two">
+                            <input
+                              type="text"
+                              className="input-field"
+                              style={{ textTransform: "uppercase" }}
+                              placeholder={t("كود القسيمة (مثال: SMART20) *", "Coupon Code (e.g. SMART20) *")}
+                              value={couponForm.code}
+                              onChange={(e) =>
+                                setCouponForm((f) => ({ ...f, code: e.target.value }))
+                              }
+                            />
+                            <select
+                              className="select-field"
+                              value={couponForm.discountType}
+                              onChange={(e) =>
+                                setCouponForm((f) => ({ ...f, discountType: e.target.value }))
+                              }
+                            >
+                              <option value="percent">{t("نسبة مئوية (%)", "Percentage (%)")}</option>
+                              <option value="fixed">{t("مبلغ ثابت (د.ع)", "Fixed Amount (IQD)")}</option>
+                            </select>
+                            <input
+                              type="number"
+                              className="input-field"
+                              placeholder={
+                                couponForm.discountType === "percent"
+                                  ? t("نسبة الخصم (مثال: 15) *", "Discount % (e.g. 15) *")
+                                  : t("مبلغ الخصم بالدينار العراقي *", "Discount Amount (IQD) *")
+                              }
+                              value={couponForm.discountValue}
+                              onChange={(e) =>
+                                setCouponForm((f) => ({ ...f, discountValue: e.target.value }))
+                              }
+                            />
+                            <input
+                              type="number"
+                              className="input-field"
+                              placeholder={t("الحد الأدنى للطلب (اختياري)", "Min Order Amount (optional)")}
+                              value={couponForm.minOrder}
+                              onChange={(e) =>
+                                setCouponForm((f) => ({ ...f, minOrder: e.target.value }))
+                              }
+                            />
+                            <input
+                              type="text"
+                              className="input-field"
+                              placeholder={t("عنوان العرض بالعربي", "Offer Title (Arabic)")}
+                              value={couponForm.titleAr}
+                              onChange={(e) =>
+                                setCouponForm((f) => ({ ...f, titleAr: e.target.value }))
+                              }
+                            />
+                            <input
+                              type="text"
+                              className="input-field"
+                              placeholder={t("عنوان العرض بالإنجليزي", "Offer Title (English)")}
+                              value={couponForm.titleEn}
+                              onChange={(e) =>
+                                setCouponForm((f) => ({ ...f, titleEn: e.target.value }))
+                              }
+                            />
+                          </div>
+
+                          <div style={{ marginTop: "10px" }}>
+                            <button type="submit" className="btn-gold">
+                              {t("نشر القسيمة للمشترين", "Publish Coupon")}
+                            </button>
+                          </div>
+                        </form>
+
+                        <div className="table-wrap">
+                          <table>
+                            <thead>
+                              <tr>
+                                <th>{t("الكود", "Code")}</th>
+                                <th>{t("العرض", "Offer")}</th>
+                                <th>{t("قيمة الخصم", "Discount")}</th>
+                                <th>{t("الحالة", "Status")}</th>
+                                <th>{t("إجراءات", "Actions")}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {coupons.length === 0 ? (
+                                <tr>
+                                  <td colSpan="5" style={{ color: "var(--muted-dark)" }}>
+                                    {t("لا توجد قسائم مضافة بعد", "No coupons added yet")}
+                                  </td>
+                                </tr>
+                              ) : (
+                                coupons.map((cp) => {
+                                  const isActive = cp.active !== false;
+                                  return (
+                                    <tr key={cp.id}>
+                                      <td>
+                                        <strong style={{ color: "var(--cyan)" }}>{cp.code}</strong>
+                                      </td>
+                                      <td>{cp.titleAr}</td>
+                                      <td style={{ color: "var(--gold)", fontWeight: 800 }}>
+                                        {cp.discountType === "percent"
+                                          ? `${cp.discountValue}%`
+                                          : formatIQD(cp.discountValue, settings.lang)}
+                                      </td>
+                                      <td>
+                                        <button
+                                          type="button"
+                                          className={isActive ? "btn-avail-on" : "btn-avail-off"}
+                                          onClick={() => toggleCouponActive(cp.id)}
+                                        >
+                                          {isActive ? t("فعّالة ✓", "Active ✓") : t("متوقفة ✕", "Disabled ✕")}
+                                        </button>
+                                      </td>
+                                      <td>
+                                        <button
+                                          type="button"
+                                          className="btn-danger"
+                                          onClick={() => deleteCoupon(cp.id)}
+                                        >
+                                          {t("إلغاء وحذف", "Delete")}
+                                        </button>
+                                      </td>
+                                    </tr>
+                                  );
+                                })
+                              )}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
+
+                    {adminTab === "categories" && (
+                      <div>
+                        <form
+                          onSubmit={handleAddCategory}
+                          style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginBottom: "10px" }}
+                        >
+                          <input
+                            type="text"
+                            className="input-field"
+                            style={{ maxWidth: "190px" }}
+                            placeholder={t("اسم القسم بالعربي", "Category (Arabic)")}
+                            value={newCatAr}
+                            onChange={(e) => setNewCatAr(e.target.value)}
+                          />
+                          <input
+                            type="text"
+                            className="input-field"
+                            style={{ maxWidth: "190px" }}
+                            placeholder={t("اسم القسم بالإنجليزي", "Category (English)")}
+                            value={newCatEn}
+                            onChange={(e) => setNewCatEn(e.target.value)}
+                          />
+                          <button type="submit" className="btn-primary">
+                            {t("إضافة قسم", "Add Category")}
+                          </button>
+                          {categories.length > 0 && (
+                            <button
+                              type="button"
+                              className="btn-danger"
+                              onClick={handleDeleteAllCategories}
+                            >
+                              {t("حذف جميع الأقسام نهائياً", "Delete All Categories")}
+                            </button>
+                          )}
+                        </form>
+
+                        <div className="table-wrap">
+                          <table>
+                            <thead>
+                              <tr>
+                                <th>{t("العربية", "Arabic")}</th>
+                                <th>{t("الإنجليزية", "English")}</th>
+                                <th>{t("إجراءات", "Actions")}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {categories.map((c) => (
+                                <tr key={c.id}>
+                                  <td>
+                                    {editingCatId === c.id ? (
+                                      <input
+                                        type="text"
+                                        className="input-field"
+                                        value={editCatAr}
+                                        onChange={(e) => setEditCatAr(e.target.value)}
+                                      />
+                                    ) : (
+                                      c.ar
+                                    )}
+                                  </td>
+                                  <td>
+                                    {editingCatId === c.id ? (
+                                      <input
+                                        type="text"
+                                        className="input-field"
+                                        value={editCatEn}
+                                        onChange={(e) => setEditCatEn(e.target.value)}
+                                      />
+                                    ) : (
+                                      c.en
+                                    )}
+                                  </td>
+                                  <td>
+                                    <div style={{ display: "flex", gap: "4px" }}>
+                                      {editingCatId === c.id ? (
+                                        <button
+                                          type="button"
+                                          className="btn-cyan"
+                                          onClick={() => handleSaveEditCategory(c.id)}
+                                        >
+                                          {t("حفظ", "Save")}
+                                        </button>
+                                      ) : (
+                                        <button
+                                          type="button"
+                                          className="icon-btn"
+                                          onClick={() => {
+                                            setEditingCatId(c.id);
+                                            setEditCatAr(c.ar);
+                                            setEditCatEn(c.en);
+                                          }}
+                                        >
+                                          {t("تعديل", "Edit")}
+                                        </button>
+                                      )}
+                                      <button
+                                        type="button"
+                                        className="btn-danger"
+                                        onClick={() => handleDeleteCategory(c.id)}
+                                      >
+                                        {t("حذف", "Delete")}
+                                      </button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
+
+                    {adminTab === "delivery" && (
+                      <div>
+                        <form
+                          onSubmit={handleAddGov}
+                          style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginBottom: "10px" }}
+                        >
+                          <input
+                            type="text"
+                            className="input-field"
+                            style={{ maxWidth: "160px" }}
+                            placeholder={t("اسم المحافظة بالعربي", "Gov (Arabic)")}
+                            value={newGovAr}
+                            onChange={(e) => setNewGovAr(e.target.value)}
+                          />
+                          <input
+                            type="text"
+                            className="input-field"
+                            style={{ maxWidth: "160px" }}
+                            placeholder={t("اسم المحافظة بالإنجليزي", "Gov (English)")}
+                            value={newGovEn}
+                            onChange={(e) => setNewGovEn(e.target.value)}
+                          />
+                          <input
+                            type="number"
+                            className="input-field"
+                            style={{ maxWidth: "140px" }}
+                            placeholder={t("سعر التوصيل (د.ع)", "Fee (IQD)")}
+                            value={newGovFee}
+                            onChange={(e) => setNewGovFee(e.target.value)}
+                          />
+                          <button type="submit" className="btn-primary">
+                            {t("إضافة محافظة", "Add Governorate")}
+                          </button>
+                        </form>
+
+                        <div className="table-wrap">
+                          <table>
+                            <thead>
+                              <tr>
+                                <th>{t("المحافظة", "Governorate")}</th>
+                                <th>{t("سعر التوصيل (د.ع)", "Delivery Price (IQD)")}</th>
+                                <th>{t("المعاينة", "Preview")}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {govRates.map((g) => (
+                                <tr key={g.id}>
+                                  <td>
+                                    <strong>{g.ar}</strong>{" "}
+                                    <span style={{ color: "var(--muted-dark)", fontSize: "10px" }}>
+                                      ({g.en})
+                                    </span>
+                                  </td>
+                                  <td>
+                                    <input
+                                      type="number"
+                                      className="input-field"
+                                      style={{ maxWidth: "130px" }}
+                                      value={g.fee}
+                                      onChange={(e) => handleUpdateGovFee(g.id, e.target.value)}
+                                    />
+                                  </td>
+                                  <td style={{ color: "var(--gold)", fontWeight: 800 }}>
+                                    {formatIQD(g.fee, settings.lang)}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
+
+                    {adminTab === "orders" && (
+                      <div>
+                        {/* Split Orders into Incoming vs Cancelled */}
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: "8px",
+                            flexWrap: "wrap",
+                            marginBottom: "10px",
+                            padding: "8px",
+                            background: "var(--bg-dark)",
+                            borderRadius: "10px",
+                            border: "1px solid var(--border-dark)"
+                          }}
+                        >
+                          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                            <button
+                              type="button"
+                              className={`chip ${ordersSubTab === "incoming" ? "active" : ""}`}
+                              onClick={() => setOrdersSubTab("incoming")}
+                            >
+                              <span>📥 {t("الطلبات الواردة", "Incoming Orders")}</span>
+                              <span className="pill-count">{incomingOrders.length}</span>
+                            </button>
+                            <button
+                              type="button"
+                              className={`chip ${ordersSubTab === "cancelled" ? "active" : ""}`}
+                              onClick={() => setOrdersSubTab("cancelled")}
+                            >
+                              <span>🚫 {t("الطلبات الملغاة", "Cancelled Orders")}</span>
+                              <span className="pill-count" style={{ background: "#F87171" }}>
+                                {cancelledOrdersList.length}
+                              </span>
+                            </button>
+                          </div>
+
+                          {ordersSubTab === "cancelled" && cancelledOrdersList.length > 0 && (
+                            <button
+                              type="button"
+                              className="btn-danger"
+                              onClick={deleteAllCancelledOrders}
+                            >
+                              {t("مسح جميع الطلبات الملغاة", "Clear All Cancelled")}
+                            </button>
+                          )}
+                        </div>
+
+                        {ordersSubTab === "incoming" ? (
+                          <div className="table-wrap">
+                            <table>
+                              <thead>
+                                <tr>
+                                  <th>{t("رقم الطلب", "Order ID")}</th>
+                                  <th>{t("الزبون", "Customer")}</th>
+                                  <th>{t("العنوان", "Address")}</th>
+                                  <th>{t("الإجمالي", "Total")}</th>
+                                  <th>{t("الحالة", "Status")}</th>
+                                  <th>{t("إجراء", "Action")}</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {incomingOrders.length === 0 ? (
+                                  <tr>
+                                    <td colSpan="6" style={{ color: "var(--muted-dark)" }}>
+                                      {t("لا توجد طلبات واردة حالياً", "No incoming orders right now")}
+                                    </td>
+                                  </tr>
+                                ) : (
+                                  incomingOrders.map((o) => (
+                                    <tr key={o.id}>
+                                      <td>
+                                        <strong>{o.id}</strong>
+                                        <div style={{ fontSize: "10px", color: "var(--muted-dark)" }}>
+                                          {o.createdAt}
+                                        </div>
+                                      </td>
+                                      <td>
+                                        <div>{o.customerName}</div>
+                                        <div style={{ fontSize: "10px", color: "var(--cyan)" }}>
+                                          {o.customerPhone}
+                                        </div>
+                                        {o.customerEmail && (
+                                          <div style={{ fontSize: "9.5px", color: "var(--muted-dark)" }}>
+                                            {o.customerEmail}
+                                          </div>
+                                        )}
+                                      </td>
+                                      <td>{o.customerAddress}</td>
+                                      <td style={{ color: "var(--gold)", fontWeight: 800 }}>
+                                        {formatIQD(o.total, settings.lang)}
+                                        {o.couponCode && (
+                                          <div style={{ fontSize: "9.5px", color: "#34D399" }}>
+                                            🎟️ {o.couponCode}
+                                          </div>
+                                        )}
+                                      </td>
+                                      <td>
+                                        <select
+                                          className="select-field"
+                                          value={o.status}
+                                          onChange={(e) => updateOrderStatus(o.id, e.target.value)}
+                                        >
+                                          <option value="New Order">New Order</option>
+                                          <option value="Confirmed">Confirmed</option>
+                                          <option value="Preparing">Preparing</option>
+                                          <option value="Out for Delivery">Out for Delivery</option>
+                                          <option value="Delivered">Delivered</option>
+                                          <option value="Cancelled">Cancelled</option>
+                                        </select>
+                                      </td>
+                                      <td>
+                                        <button
+                                          type="button"
+                                          className="btn-danger"
+                                          onClick={() => updateOrderStatus(o.id, "Cancelled")}
+                                        >
+                                          {t("إلغاء الطلب", "Cancel Order")}
+                                        </button>
+                                      </td>
+                                    </tr>
+                                  ))
+                                )}
+                              </tbody>
+                            </table>
+                          </div>
+                        ) : (
+                          <div className="table-wrap">
+                            <table>
+                              <thead>
+                                <tr>
+                                  <th>{t("رقم الطلب", "Order ID")}</th>
+                                  <th>{t("الزبون", "Customer")}</th>
+                                  <th>{t("العنوان", "Address")}</th>
+                                  <th>{t("الإجمالي", "Total")}</th>
+                                  <th>{t("إجراء", "Action")}</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {cancelledOrdersList.length === 0 ? (
+                                  <tr>
+                                    <td colSpan="5" style={{ color: "var(--muted-dark)" }}>
+                                      {t("لا توجد طلبات ملغاة", "No cancelled orders")}
+                                    </td>
+                                  </tr>
+                                ) : (
+                                  cancelledOrdersList.map((o) => (
+                                    <tr key={o.id}>
+                                      <td>
+                                        <strong style={{ color: "#F87171" }}>{o.id}</strong>
+                                        <div style={{ fontSize: "10px", color: "var(--muted-dark)" }}>
+                                          {o.createdAt}
+                                        </div>
+                                      </td>
+                                      <td>
+                                        <div>{o.customerName}</div>
+                                        <div style={{ fontSize: "10px", color: "var(--cyan)" }}>
+                                          {o.customerPhone}
+                                        </div>
+                                      </td>
+                                      <td>{o.customerAddress}</td>
+                                      <td style={{ color: "var(--gold)", fontWeight: 800 }}>
+                                        {formatIQD(o.total, settings.lang)}
+                                      </td>
+                                      <td>
+                                        <button
+                                          type="button"
+                                          className="btn-danger"
+                                          onClick={() => deleteCancelledOrder(o.id)}
+                                        >
+                                          🗑️ {t("مسح نهائي", "Delete")}
+                                        </button>
+                                      </td>
+                                    </tr>
+                                  ))
+                                )}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+          </main>
+
+          {showGoogleModal && (
+            <div
+              className="modal-backdrop"
+              onClick={() => {
+                setShowGoogleModal(false);
+                setPendingCartAction(null);
+                setAuthErrorMsg("");
+              }}
+            >
+              <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+                <div style={{ fontSize: "14px", fontWeight: 800, marginBottom: "6px" }}>
+                  {t("تسجيل الدخول بحساب Google", "Sign in with Google")}
+                </div>
+                <p style={{ fontSize: "11.5px", color: "var(--muted-dark)", lineHeight: 1.55, marginBottom: "12px" }}>
+                  {t(
+                    "سجّل دخولك بحساب Google لتتمكن من إضافة القطع للعربة وتخصيص اسمك ومتابعة طلباتك.",
+                    "Sign in with Google to add items to cart, customize your profile name, and track orders."
+                  )}
+                </p>
+
+                <button
+                  type="button"
+                  className="google-btn"
+                  disabled={authBusy}
+                  onClick={handleGoogleSignIn}
+                >
+                  <span>G</span>
+                  <span>
+                    {authBusy
+                      ? t("جاري الدخول...", "Signing in...")
+                      : t("المتابعة بحساب Google", "Continue with Google")}
+                  </span>
+                </button>
+
+                {authErrorMsg && (
+                  <div
+                    style={{
+                      marginTop: "10px",
+                      padding: "8px",
+                      borderRadius: "8px",
+                      background: "rgba(245, 158, 11, 0.14)",
+                      border: "1px solid rgba(245, 158, 11, 0.45)",
+                      fontSize: "10.5px",
+                      lineHeight: 1.45,
+                      color: "#FCD34D"
+                    }}
+                  >
+                    {authErrorMsg}
+                  </div>
+                )}
+
+                <form
+                  onSubmit={handleManualGoogleSubmit}
+                  style={{ marginTop: "10px", display: "grid", gap: "7px" }}
+                >
+                  <input
+                    type="text"
+                    className="input-field"
+                    placeholder={t("الاسم في الحساب", "Account Display Name")}
+                    value={manualGoogleName}
+                    onChange={(e) => setManualGoogleName(e.target.value)}
+                  />
+                  <input
+                    type="email"
+                    className="input-field"
+                    placeholder={t("البريد الإلكتروني (example@gmail.com)", "Email (example@gmail.com)")}
+                    value={manualGoogleEmail}
+                    onChange={(e) => setManualGoogleEmail(e.target.value)}
+                  />
+                  <button type="submit" className="btn-cyan">
+                    {t("تأكيد الدخول", "Confirm Sign-In")}
+                  </button>
+                </form>
+
+                <button
+                  type="button"
+                  className="icon-btn"
+                  style={{ width: "100%", justifyContent: "center", marginTop: "8px" }}
+                  onClick={() => {
+                    setShowGoogleModal(false);
+                    setPendingCartAction(null);
+                    setAuthErrorMsg("");
+                  }}
+                >
+                  {t("إلغاء", "Cancel")}
+                </button>
+              </div>
+            </div>
+          )}
+
+          <footer>
+            <div className="container footer-inner">
+              <div>
+                <strong>SMART MALL</strong> — {t("جميع الحقوق محفوظة", "All Rights Reserved")}
+              </div>
+              <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+                <a href={`tel:${MALL_PHONE}`} style={{ color: "#10B981", fontWeight: 800 }}>
+                  {MASKED_PHONE}
+                </a>
+                <a
+                  href={`https://wa.me/${MALL_WA}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ color: "#10B981", fontWeight: 800 }}
+                >
+                  WhatsApp
+                </a>
+              </div>
+            </div>
+          </footer>
+
+          <a
+            href={`https://wa.me/${MALL_WA}`}
+            target="_blank"
+            rel="noreferrer"
+            className="floating-wa"
+          >
+            <span>💬</span>
+            <span>{MASKED_PHONE}</span>
+          </a>
+
+          <nav className="bottom-nav">
+            <button
+              type="button"
+              className={`bottom-nav-item ${view === "home" || view === "detail" ? "active" : ""}`}
+              onClick={() => setView("home")}
+            >
+              {t("الأقسام الرئيسية", "Main Sections")}
+            </button>
+            <button
+              type="button"
+              className={`bottom-nav-item ${view === "details" ? "active" : ""}`}
+              onClick={() => setView("details")}
+            >
+              {t("شرح القطع", "Item Details")}
+            </button>
+            <button
+              type="button"
+              className={`bottom-nav-item ${view === "cart" ? "active" : ""}`}
+              onClick={() => setView("cart")}
+            >
+              <span>{t("العربة", "Cart")}</span>
+              {cartTotalCount > 0 && <span className="nav-badge">{cartTotalCount}</span>}
+            </button>
+            <button
+              type="button"
+              className={`bottom-nav-item ${view === "settings" || view === "favorites" || view === "compare" ? "active" : ""}`}
+              onClick={() => setView("settings")}
+            >
+              {t("إعدادات المشتري", "Buyer Settings")}
+            </button>
+          </nav>
+
+          {toast && <div className="toast">{toast}</div>}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
